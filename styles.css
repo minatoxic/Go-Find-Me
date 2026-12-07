@@ -1208,3 +1208,53 @@ html[dir="rtl"] .modal input {
     object-fit: contain;
     display: block;
 }
+
+/* ==========================================================================
+   Commercial Tier Layout System (Classic / Pro / Premium)
+   ========================================================================== */
+
+/* 1. Classic Tier (Standard: 1 col, 1 row) */
+.card.case-classic {
+    grid-column: span 1;
+    grid-row: span 1;
+}
+
+/* 2. Pro Tier (2x Wide, Standard Height) */
+.card.case-pro {
+    grid-column: span 2;
+    grid-row: span 1;
+}
+
+.card.case-pro .card-banner-box {
+    height: 160px;
+}
+
+/* 3. Premium Tier (2x Wide, 2x High - Showcase Banner) */
+.card.case-premium {
+    grid-column: span 2;
+    grid-row: span 2;
+    border: 2px solid #0f172a;
+    box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.16);
+}
+
+.card.case-premium .card-banner-box {
+    height: 310px;
+}
+
+.card.case-premium .brand-name {
+    font-size: 22px;
+}
+
+/* Responsive adjustment for Mobile screens */
+@media (max-width: 768px) {
+    .card.case-pro,
+    .card.case-premium {
+        grid-column: span 1 !important;
+        grid-row: span 1 !important;
+    }
+
+    .card.case-pro .card-banner-box,
+    .card.case-premium .card-banner-box {
+        height: 136px !important;
+    }
+}
