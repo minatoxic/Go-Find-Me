@@ -629,17 +629,37 @@ let reviews = [];
 let userVotes = {};
 
 const DEFAULT_BRANDS = [
-    { id: 1, name: "Nike", logo: "NK", category: "Sports", description: "Athletic footwear and performance apparel built for running and training.", url: "https://www.nike.com", banner: "images/nike-gfm.png", visits: 0, listed_date: "2023-04" },
-    { id: 2, name: "Adidas", logo: "AD", category: "Sports", description: "Global sportswear, footwear, and performance athletic gear.", url: "https://www.adidas.com", banner: "images/adidas-gfm.png", visits: 0, listed_date: "2023-05" },
-    { id: 3, name: "Zara", logo: "ZR", category: "Fashion", description: "Fast-moving contemporary apparel, footwear, and accessories.", url: "https://www.zara.com", banner: "images/apc-gfm.png", visits: 0, listed_date: "2024-01" },
-    { id: 4, name: "Nintendo", logo: "NT", category: "Games", description: "Iconic video games, consoles, and family-friendly entertainment.", url: "https://www.nintendo.com", banner: "images/nintendo-gfm.png", visits: 0, listed_date: "2023-02" },
-    { id: 5, name: "IKEA", logo: "IK", category: "Everyday Life", description: "Ready-to-assemble furniture, home decor, and practical living solutions.", url: "https://www.ikea.com", banner: "images/muji-gfm.png", visits: 0, listed_date: "2023-06" },
-    { id: 6, name: "Penguin Books", logo: "PB", category: "Books", description: "Publishing house known for classic literature, fiction, and non-fiction.", url: "https://www.penguin.com", banner: "images/penguin-books-gfm.png", visits: 0, listed_date: "2024-03" },
-    { id: 7, name: "Apple", logo: "AP", category: "Technology", description: "Consumer hardware, smartphones, operating systems, and ecosystem services.", url: "https://www.apple.com", banner: "images/cos-gfm.png", visits: 0, listed_date: "2023-01" },
-    { id: 8, name: "Patagonia", logo: "PT", category: "Everyday Life", description: "Outdoor apparel focused on durability, repairs, and environmental activism.", url: "https://www.patagonia.com", banner: "images/framework-gfm.png", visits: 0, listed_date: "2024-09" },
-    { id: 9, name: "Steam", logo: "ST", category: "Games", description: "Digital PC game storefront, cloud saves, and community platform.", url: "https://store.steampowered.com", banner: "images/arc-teryx-gfm.png", visits: 0, listed_date: "2023-08" },
-    { id: 10, name: "Sony", logo: "SN", category: "Technology", description: "Consumer electronics, audio, imaging sensors, and PlayStation entertainment.", url: "https://www.sony.com", banner: "images/aesop-gfm.png", visits: 0, listed_date: "2024-05" }
+    { id: 1, name: "Nike", logo: "NK", category: "Sports", description: "Athletic footwear and performance apparel built for running and training.", url: "https://www.nike.com", banner: "images/nike-gfm.png", visits: 0, listed_date: "2023-04", tier: "premium" },
+    { id: 2, name: "Adidas", logo: "AD", category: "Sports", description: "Global sportswear, footwear, and performance athletic gear.", url: "https://www.adidas.com", banner: "images/adidas-gfm.png", visits: 0, listed_date: "2023-05", tier: "premium" },
+    { id: 3, name: "A.P.C.", logo: "AP", category: "Fashion", description: "Fast-moving contemporary apparel, footwear, and accessories.", url: "https://www.apc.fr", banner: "images/apc-gfm.png", visits: 0, listed_date: "2024-01", tier: "classic" },
+    { id: 4, name: "Nintendo", logo: "NT", category: "Games", description: "Iconic video games, consoles, and family-friendly entertainment.", url: "https://www.nintendo.com", banner: "images/nintendo-gfm.png", visits: 0, listed_date: "2023-02", tier: "premium" },
+    { id: 5, name: "Muji", logo: "MJ", category: "Everyday Life", description: "Minimalist household goods, apparel, and functional design solutions.", url: "https://www.muji.com", banner: "images/muji-gfm.png", visits: 0, listed_date: "2023-06", tier: "classic" },
+    { id: 6, name: "Penguin Books", logo: "PB", category: "Books", description: "Publishing house known for classic literature, fiction, and non-fiction.", url: "https://www.penguin.com", banner: "images/penguin-books-gfm.png", visits: 0, listed_date: "2024-03", tier: "pro" },
+    { id: 7, name: "COS", logo: "CS", category: "Fashion", description: "Modern, functional, and considered design for wardrobe essentials.", url: "https://www.cos.com", banner: "images/cos-gfm.png", visits: 0, listed_date: "2023-01", tier: "pro" },
+    { id: 8, name: "Arc'teryx", logo: "AX", category: "Sports", description: "High-performance outerwear, climbing gear, and technical apparel.", url: "https://www.arcteryx.com", banner: "images/arc-teryx-gfm.png", visits: 0, listed_date: "2024-09", tier: "pro" },
+    { id: 9, name: "Framework", logo: "FW", category: "Technology", description: "Upgradeable, repairable modular laptops and computer hardware.", url: "https://frame.work", banner: "images/framework-gfm.png", visits: 0, listed_date: "2023-08", tier: "classic" },
+    { id: 10, name: "Aesop", logo: "AS", category: "Everyday Life", description: "Formulations for skin, hair, body, and fragrance of the highest quality.", url: "https://www.aesop.com", banner: "images/aesop-gfm.png", visits: 0, listed_date: "2024-05", tier: "classic" }
 ];
+
+const TIER_MAPPINGS = {
+    "Nike": "premium",
+    "Adidas": "premium",
+    "Nintendo": "premium",
+    "Arc'teryx": "pro",
+    "COS": "pro",
+    "Penguin Books": "pro",
+    "A.P.C.": "classic",
+    "Muji": "classic",
+    "Aesop": "classic",
+    "Framework": "classic"
+};
+
+function getBrandTier(brand) {
+    if (brand?.tier && ["classic", "pro", "premium"].includes(brand.tier.toLowerCase())) {
+        return brand.tier.toLowerCase();
+    }
+    return TIER_MAPPINGS[brand?.name] || "classic";
+}
 
 const BRAND_LOGO_FILES = {
     "Nike": "logos/nike_logo_gfm.png",
@@ -1775,9 +1795,10 @@ function renderCatalog() {
         const isFav = favIds.includes(brand.id);
         const zoomClass = brand.name === "Patagonia" ? "zoom-framework" : "";
         const bannerSrc = getBannerSrc(brand);
+        const tier = getBrandTier(brand);
 
         return `
-            <article class="card" onclick="openBrandDetail(${brand.id})">
+            <article class="card case-${tier}" onclick="openBrandDetail(${brand.id})">
                 <div>
                     <div class="card-header">
                         <div class="brand-identity">
