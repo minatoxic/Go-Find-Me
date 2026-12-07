@@ -109,6 +109,8 @@ const UI_TEXT = {
         verificationSent: "Verification email sent! Check your inbox and spam folder.",
         emailNotVerified: "Please verify your email address before signing in. Check your inbox or click below to resend.",
         signupVerifyNotice: "Account created! Please check your email and click the verification link before signing in.",
+        missingAuthFields: "Please fill in email and password.",
+        shortPasswordError: "Password must be at least 6 characters.",
         catNames: {
             "All": "All",
             "Sports": "Sports",
@@ -176,6 +178,8 @@ const UI_TEXT = {
         verificationSent: "E-mail de vérification envoyé ! Vérifiez votre boîte de réception et vos spams.",
         emailNotVerified: "Veuillez vérifier votre adresse e-mail avant de vous connecter. Consultez votre boîte mail ou renvoyez le lien.",
         signupVerifyNotice: "Compte créé ! Vérifiez votre boîte mail et cliquez sur le lien de confirmation avant de vous connecter.",
+        missingAuthFields: "Veuillez renseigner l'e-mail et le mot de passe.",
+        shortPasswordError: "Le mot de passe doit contenir au moins 6 caractères.",
         catNames: {
             "All": "Tout",
             "Sports": "Sports",
@@ -243,6 +247,8 @@ const UI_TEXT = {
         verificationSent: "تم إرسال رسالة التحقق! تفقد بريدك الوارد والرسائل غير المرغوب فيها.",
         emailNotVerified: "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.",
         signupVerifyNotice: "تم إنشاء الحساب! تفقد بريدك الإلكتروني واضغط على رابط التفعيل قبل تسجيل الدخول.",
+        missingAuthFields: "يرجى إدخال البريد الإلكتروني وكلمة المرور.",
+        shortPasswordError: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
         catNames: {
             "All": "الكل",
             "Sports": "رياضة",
@@ -310,6 +316,8 @@ const UI_TEXT = {
         verificationSent: "¡Correo de verificación enviado! Revisa tu bandeja de entrada y spam.",
         emailNotVerified: "Verifica tu correo electrónico antes de iniciar sesión.",
         signupVerifyNotice: "¡Cuenta creada! Revisa tu correo y haz clic en el enlace de verificación.",
+        missingAuthFields: "Completa el correo electrónico y la contraseña.",
+        shortPasswordError: "La contraseña debe tener al menos 6 caracteres.",
         catNames: {
             "All": "Todas",
             "Sports": "Deportes",
@@ -377,6 +385,8 @@ const UI_TEXT = {
         verificationSent: "Bestätigungs-E-Mail gesendet! Prüfe Posteingang und Spam.",
         emailNotVerified: "Bitte bestätige deine E-Mail-Adresse vor der Anmeldung.",
         signupVerifyNotice: "Konto erstellt! Bitte bestätige den Link in deiner E-Mail vor der Anmeldung.",
+        missingAuthFields: "Bitte E-Mail und Passwort ausfüllen.",
+        shortPasswordError: "Das Passwort muss mindestens 6 Zeichen lang sein.",
         catNames: {
             "All": "Alle",
             "Sports": "Sport",
@@ -444,6 +454,8 @@ const UI_TEXT = {
         verificationSent: "Email di verifica inviata! Controlla posta in arrivo e spam.",
         emailNotVerified: "Verifica la tua email prima di accedere.",
         signupVerifyNotice: "Account creato! Controlla l'email e clicca sul link di verifica.",
+        missingAuthFields: "Inserisci email e password.",
+        shortPasswordError: "La password deve contenere almeno 6 caratteri.",
         catNames: {
             "All": "Tutti",
             "Sports": "Sport",
@@ -511,6 +523,8 @@ const UI_TEXT = {
         verificationSent: "E-mail de verificação enviado! Verifique sua caixa de entrada e spam.",
         emailNotVerified: "Verifique seu e-mail antes de entrar.",
         signupVerifyNotice: "Conta criada! Verifique seu e-mail e clique no link de confirmação.",
+        missingAuthFields: "Preencha o e-mail e a senha.",
+        shortPasswordError: "A senha deve ter pelo menos 6 caracteres.",
         catNames: {
             "All": "Todas",
             "Sports": "Esportes",
@@ -832,7 +846,7 @@ function renderAuthUI() {
         return;
     }
 
-    const displayName = currentProfile?.username || currentUser.email?.split("@")[0] || "User";
+    const displayName = currentProfile?.username || currentUser.user_metadata?.username || currentUser.email?.split("@")[0] || "User";
     const avatarUrl = currentProfile?.avatar_url;
     const avatarHtml = avatarUrl
         ? `<img src="${avatarUrl}" alt="${displayName}">`
@@ -955,7 +969,12 @@ async function handleAuth() {
     setAuthFeedback({});
 
     if (!email || !password) {
-        setAuthFeedback({ error: "Please fill in email and password." });
+        setAuthFeedback({ error: t.missingAuthFields });
+        return;
+    }
+
+    if (password.length < 6) {
+        setAuthFeedback({ error: t.shortPasswordError });
         return;
     }
 
@@ -963,23 +982,32 @@ async function handleAuth() {
 
     try {
         if (isSignupMode) {
+            const chosenUsername = username || email.split("@")[0] || "User";
             const { data, error } = await supabase.auth.signUp({
                 email,
                 password,
                 options: {
                     emailRedirectTo: DEFAULT_REDIRECT_URL,
-                    data: { username: username || email.split("@")[0] }
+                    data: { username: chosenUsername }
                 }
             });
+
             if (error) {
                 setAuthFeedback({ error: error.message });
                 return;
             }
+
             pendingUnverifiedEmail = email;
-            if (data.user && !data.session) {
+
+            if (data?.user && !data?.session) {
                 setAuthFeedback({ info: t.signupVerifyNotice, showResend: true });
-            } else if (data.user) {
-                await ensureProfileExists(data.user, username);
+            } else if (data?.user) {
+                const profileResult = await ensureProfileExists(data.user, chosenUsername);
+                if (profileResult?.error) {
+                    setAuthFeedback({ error: profileResult.error.message || "Profile creation failed." });
+                    return;
+                }
+                await loadUserSessionData(data.user);
                 closeModal();
                 showToast(t.profileUpdated);
             }
@@ -994,12 +1022,15 @@ async function handleAuth() {
                 });
                 return;
             }
-            if (data.user) {
+            if (data?.user) {
                 await loadUserSessionData(data.user);
                 closeModal();
                 showToast(t.profileUpdated);
             }
         }
+    } catch (err) {
+        console.error("Auth error:", err);
+        setAuthFeedback({ error: err?.message || "Unexpected authentication error." });
     } finally {
         if (submitBtn) submitBtn.disabled = false;
     }
@@ -1007,36 +1038,53 @@ async function handleAuth() {
 window.handleAuth = handleAuth;
 
 async function ensureProfileExists(user, fallbackUsername = "") {
-    if (!user) return;
-    const defaultCountry = COUNTRY_LANGUAGES.find(c => c.lang === currentLang)?.code || "ma";
-    const chosenUsername = (fallbackUsername || user.user_metadata?.username || user.email?.split("@")[0] || "User").trim();
+    if (!user) return { profile: null, error: null };
 
-    const { data: existing } = await supabase
+    const defaultCountry = COUNTRY_LANGUAGES.find(c => c.lang === currentLang)?.code || "ma";
+    const chosenUsername = (
+        fallbackUsername ||
+        user.user_metadata?.username ||
+        user.email?.split("@")[0] ||
+        "User"
+    ).trim();
+
+    const { data: existing, error: selectError } = await supabase
         .from("profiles")
         .select("*")
         .eq("id", user.id)
         .maybeSingle();
 
+    if (selectError) {
+        console.error("Error reading profile:", selectError);
+        return { profile: currentProfile, error: selectError };
+    }
+
     if (existing) {
         currentProfile = existing;
-    } else {
-        const { data: inserted } = await supabase
-            .from("profiles")
-            .upsert({
-                id: user.id,
-                username: chosenUsername,
-                country: defaultCountry,
-                favorites: []
-            })
-            .select()
-            .single();
-        currentProfile = inserted || {
-            id: user.id,
-            username: chosenUsername,
-            country: defaultCountry,
-            favorites: []
-        };
+        return { profile: existing, error: null };
     }
+
+    const payload = {
+        id: user.id,
+        username: chosenUsername,
+        country: defaultCountry,
+        favorites: []
+    };
+
+    const { data: upserted, error: upsertError } = await supabase
+        .from("profiles")
+        .upsert(payload, { onConflict: "id" })
+        .select()
+        .single();
+
+    if (upsertError) {
+        console.error("Error creating profile in Supabase:", upsertError);
+        currentProfile = currentProfile || payload;
+        return { profile: currentProfile, error: upsertError };
+    }
+
+    currentProfile = upserted || payload;
+    return { profile: currentProfile, error: null };
 }
 
 async function loadUserSessionData(user) {
@@ -1047,11 +1095,17 @@ async function loadUserSessionData(user) {
         renderAuthUI();
         return;
     }
+
     await ensureProfileExists(user);
-    const { data: votesData } = await supabase
+
+    const { data: votesData, error: votesError } = await supabase
         .from("review_votes")
         .select("review_id, vote_type")
         .eq("user_id", user.id);
+
+    if (votesError) {
+        console.error("Error loading review votes:", votesError);
+    }
 
     userVotes = {};
     if (Array.isArray(votesData)) {
@@ -1091,7 +1145,10 @@ async function toggleFavorite(brandId, event) {
     }
 
     currentProfile = { ...(currentProfile || { id: currentUser.id }), favorites: favs };
-    await supabase.from("profiles").update({ favorites: favs }).eq("id", currentUser.id);
+    const { error } = await supabase.from("profiles").update({ favorites: favs }).eq("id", currentUser.id);
+    if (error) {
+        console.error("Error updating favorites:", error);
+    }
 
     renderCatalog();
     if (activeDetailBrandId === brandId) {
@@ -1305,8 +1362,10 @@ async function saveProfileChanges() {
 
     const { data, error } = await supabase
         .from("profiles")
-        .update({ username: nextUsername, country: nextCountry })
-        .eq("id", currentUser.id)
+        .upsert(
+            { id: currentUser.id, username: nextUsername, country: nextCountry },
+            { onConflict: "id" }
+        )
         .select()
         .single();
 
@@ -1323,6 +1382,9 @@ async function saveProfileChanges() {
         renderAuthUI();
         renderProfilePage();
         showToast(t.profileUpdated);
+    } else {
+        console.error("Error saving profile:", error);
+        showToast(error.message || "Error saving profile");
     }
 }
 window.saveProfileChanges = saveProfileChanges;
