@@ -1544,7 +1544,7 @@ function renderBrandDetail(brandId) {
                 <button class="favorite-btn ${isFav ? "active" : ""}" onclick="toggleFavorite(${brand.id}, event)">
                     ${isFav ? t.inFav : t.addFav}
                 </button>
-                <a class="official-link-btn" href="${brand.url}" target="_blank" rel="noopener noreferrer">${t.visitSite} ↗</a>
+                ${brand.url ? `<a class="official-link-btn" href="${/^https?:\/\//i.test(brand.url) ? brand.url : "https://" + brand.url}" target="_blank" rel="noopener noreferrer">${t.visitSite} ↗</a>` : ""}
             </div>
         </div>
 
@@ -1848,7 +1848,7 @@ async function fetchInitialData() {
         supabase.from("reviews").select("*").order("created_at", { ascending: false })
     ]);
 
-    brands = Array.isArray(brandsData) && brandsData.length ? brandsData : DEFAULT_BRANDS;
+    brands = Array.isArray(brandsData) && brandsData.length ? brandsData.map(b => { const fb = DEFAULT_BRANDS.find(d => d.id === b.id || (d.name && b.name && d.name.toLowerCase() === b.name.toLowerCase())); const raw = b.url || b.website || b.website_url || b.official_url || b.site_url || b.link || (fb ? fb.url : ""); const url = raw && !/^https?:\/\//i.test(raw) ? "https://" + raw : raw; return { ...(fb || {}), ...b, url: url || "" }; }) : DEFAULT_BRANDS;
     reviews = Array.isArray(reviewsData) ? reviewsData : [];
     renderCatalog();
 }
