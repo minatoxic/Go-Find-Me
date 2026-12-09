@@ -630,10 +630,10 @@ let reviews = [];
 let userVotes = {};
 
 const DEFAULT_BRANDS = [
-    { id: 1, name: "Nike", logo: "NK", category: "Sports", description: "Athletic footwear and performance apparel built for running and training.", url: "https://www.nike.com", banner: "images/nike-gfm.png", visits: 0, listed_date: "2023-04", tier: "premium" },
-    { id: 2, name: "Adidas", logo: "AD", category: "Sports", description: "Global sportswear, footwear, and performance athletic gear.", url: "https://www.adidas.com", banner: "images/adidas-gfm.png", visits: 0, listed_date: "2023-05", tier: "premium" },
+    { id: 1, name: "Nike", logo: "NK", category: "Sports", description: "Athletic footwear and performance apparel built for running and training.", url: "https://www.nike.com", banner: "images/nike-gfm.png", visits: 0, listed_date: "2023-04", tier: "premium", longDescription: "Founded in 1964, Nike designs and engineers innovative athletic footwear, apparel, and sports equipment trusted by runners, basketball players, and everyday athletes worldwide.", popularProduct: { name: "Air Jordan 1", image: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Nike_Air_Jordan_I.jpg", description: "The legendary 1985 basketball sneaker that sparked modern sneaker culture." } },
+    { id: 2, name: "Adidas", logo: "AD", category: "Sports", description: "Global sportswear, footwear, and performance athletic gear.", url: "https://www.adidas.com", banner: "images/adidas-gfm.png", visits: 0, listed_date: "2023-05", tier: "premium", longDescription: "Born in Germany in 1949, Adidas blends sport performance with street culture through iconic silhouettes, technical running shoes, and sustainable athletic apparel.", popularProduct: { name: "Adidas Samba OG", image: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Adidas_Samba_OG.jpg", description: "Classic indoor soccer trainer celebrated for its suede T-toe and gum sole." } },
     { id: 3, name: "A.P.C.", logo: "AP", category: "Fashion", description: "Fast-moving contemporary apparel, footwear, and accessories.", url: "https://www.apc.fr", banner: "images/apc-gfm.png", visits: 0, listed_date: "2024-01", tier: "classic" },
-    { id: 4, name: "Nintendo", logo: "NT", category: "Games", description: "Iconic video games, consoles, and family-friendly entertainment.", url: "https://www.nintendo.com", banner: "images/nintendo-gfm.png", visits: 0, listed_date: "2023-02", tier: "premium" },
+    { id: 4, name: "Nintendo", logo: "NT", category: "Games", description: "Iconic video games, consoles, and family-friendly entertainment.", url: "https://www.nintendo.com", banner: "images/nintendo-gfm.png", visits: 0, listed_date: "2023-02", tier: "premium", longDescription: "A pioneer in interactive entertainment since 1889, Nintendo creates beloved consoles and timeless franchises like Mario, Zelda, and Pokémon for players of all ages.", popularProduct: { name: "Nintendo Switch OLED", image: "https://upload.wikimedia.org/wikipedia/commons/c/c1/Nintendo_Switch_OLED.jpg", description: "Hybrid gaming console featuring a vibrant 7-inch OLED screen for TV and handheld play." } },
     { id: 5, name: "Muji", logo: "MJ", category: "Everyday Life", description: "Minimalist household goods, apparel, and functional design solutions.", url: "https://www.muji.com", banner: "images/muji-gfm.png", visits: 0, listed_date: "2023-06", tier: "classic" },
     { id: 6, name: "Penguin Books", logo: "PB", category: "Books", description: "Publishing house known for classic literature, fiction, and non-fiction.", url: "https://www.penguin.com", banner: "images/penguin-books-gfm.png", visits: 0, listed_date: "2024-03", tier: "pro" },
     { id: 7, name: "COS", logo: "CS", category: "Fashion", description: "Modern, functional, and considered design for wardrobe essentials.", url: "https://www.cos.com", banner: "images/cos-gfm.png", visits: 0, listed_date: "2023-01", tier: "pro" },
@@ -1796,7 +1796,7 @@ function renderCatalog() {
         const isFav = favIds.includes(brand.id);
         const zoomClass = brand.name === "Patagonia" ? "zoom-framework" : "";
         const bannerSrc = getBannerSrc(brand);
-        const tier = getBrandTier(brand);
+        const tier = getBrandTier(brand); const isPremium = tier === "premium"; const descriptionText = isPremium && brand.longDescription ? brand.longDescription : getBrandDescription(brand); const popularProductHtml = isPremium && brand.popularProduct ? `<div class="premium-product"><img class="premium-product-img" src="${escapeHtml(brand.popularProduct.image)}" alt="${escapeHtml(brand.popularProduct.name)}" loading="lazy"><div class="premium-product-info"><div class="premium-product-title">${escapeHtml(brand.popularProduct.name)}</div><p class="premium-product-desc">${escapeHtml(brand.popularProduct.description)}</p></div></div>` : "";
 
         return `
             <article class="card case-${tier}" onclick="openBrandDetail(${brand.id})">
@@ -1824,7 +1824,7 @@ function renderCatalog() {
                     ` : ""}
 
                     <div class="description-container">
-                        <p class="description">${getBrandDescription(brand)}</p>
+                        <p class="description">${escapeHtml(descriptionText)}</p>${popularProductHtml}
                         <div class="metrics">
                             <span>${t.visits}: ${brand.visits || 0}</span>
                             <span>${t.listed}: ${brand.listed_date || ""}</span>
