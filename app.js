@@ -1848,7 +1848,7 @@ async function fetchInitialData() {
         supabase.from("reviews").select("*").order("created_at", { ascending: false })
     ]);
 
-    brands = Array.isArray(brandsData) && brandsData.length ? brandsData.map(b => { const fb = DEFAULT_BRANDS.find(d => d.id === b.id || (d.name && b.name && d.name.toLowerCase() === b.name.toLowerCase())); const raw = b.url || b.website || b.website_url || b.official_url || b.site_url || b.link || (fb ? fb.url : ""); const url = raw && !/^https?:\/\//i.test(raw) ? "https://" + raw : raw; return { ...(fb || {}), ...b, url: url || "" }; }) : DEFAULT_BRANDS;
+    brands = Array.isArray(brandsData) && brandsData.length ? brandsData.map(b => { const fb = DEFAULT_BRANDS.find(d => d.name && b.name && d.name.trim().toLowerCase() === b.name.trim().toLowerCase()); const raw = b.url || b.website || b.website_url || b.official_url || b.site_url || b.link || (fb ? fb.url : ""); const url = raw && !/^https?:\/\//i.test(raw) ? "https://" + raw : raw; return { ...(fb || {}), ...b, url: url || "" }; }) : DEFAULT_BRANDS;
     reviews = Array.isArray(reviewsData) ? reviewsData : [];
     renderCatalog();
 }
