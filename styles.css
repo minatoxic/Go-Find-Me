@@ -1264,11 +1264,11 @@ html[dir="rtl"] .modal input {
   box-shadow: 0 20px 40px -8px rgba(79, 70, 229, 0.22);
 }
 
-.card.case-premium::after {
+.card.case-premium .card-banner-box::after {
   content: "★ PREMIUM";
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 10px;
+  inset-inline-end: 10px;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 11px;
@@ -1282,6 +1282,7 @@ html[dir="rtl"] .modal input {
 
 .card.case-premium .card-banner-box {
   height: 136px;
+    position: relative;
 }
 
 .card.case-premium .card-banner {
