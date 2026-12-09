@@ -1,9 +1,10 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 const SUPABASE_URL = 'https://ceblbpnwewsyrhehxjyn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0lWAFxVWRdYyTmvMoST9bA_8FNkj3M9';
-const DEFAULT_REDIRECT_URL = 'https://minatoxic.github.io/Go-Find-Me/';
+const DEFAULT_REDIRECT_URL = window.location.origin + window.location.pathname;
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
 
 const FLAGS = {
     ma: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="18" height="12" fill="#c1272d"/><polygon points="9,3.3 9.7,5.5 12,5.5 10.1,6.8 10.8,9 9,7.6 7.2,9 7.9,6.8 6,5.5 8.3,5.5" fill="none" stroke="#006233" stroke-width="0.9"/></svg>`,
@@ -1512,14 +1513,14 @@ function renderBrandDetail(brandId) {
                 <div class="review-card">
                     <div class="review-header">
                         <div class="reviewer-info">
-                            <span>${rev.username || "User"}</span>
+                            <span>${escapeHtml(rev.username || "User")}</span>
                             <span style="font-size:12px;color:${rev.is_verified ? "#00a86b" : "#888"};">
                                 ${rev.is_verified ? t.verifiedBuyer : t.unverifiedReviewer}
                             </span>
                         </div>
                         <span class="score">${Number(rev.rating).toFixed(1)}/10</span>
                     </div>
-                    <p class="review-text">${rev.comment || ""}</p>
+                    <p class="review-text">${escapeHtml(rev.comment || "")}</p>
                     <div class="review-footer">
                         <span class="review-date">${dateStr}</span>
                         <div class="vote-area">
@@ -1534,7 +1535,7 @@ function renderBrandDetail(brandId) {
                 </div>
             `;
         }).join("")
-        : `<div class="empty">${t.noBrands}</div>`;
+        : `<div class="empty">${t.noReviews || "No reviews yet."}</div>`;
 
     contentEl.innerHTML = `
         <div class="brand-detail-top-bar">
@@ -1726,7 +1727,7 @@ function updateCategoryCounts() {
     });
 
     Object.entries(counts).forEach(([cat, count]) => {
-        const el = document.getElementById(`count-${cat}`);
+        const el = document.getElementById(`count-${cat === "Everyday Life" ? "everyday-life" : cat}`);
         if (el) el.textContent = String(count);
     });
 }
