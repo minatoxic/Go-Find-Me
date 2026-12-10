@@ -1017,7 +1017,11 @@ async function handleAuth() {
                 setAuthFeedback({ error: error.message });
                 return;
             }
-
+      if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+          setAuthFeedback({ error: "Cette adresse e-mail est déjà utilisée. Veuillez vous connecter." });
+          return;
+      }
+            
             pendingUnverifiedEmail = email;
 
             if (data?.user && !data?.session) {
