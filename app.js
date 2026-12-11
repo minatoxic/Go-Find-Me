@@ -694,18 +694,25 @@ const BRAND_LOGO_FILES = {
     "Penguin Books": "logos/penguin_books_logo_gfm.png",
     "Framework": "logos/framework_logo_gfm.png"
 };
-
+function generateBrandBannerSvg(brand) {
+    const rawName = (brand?.name || "BRAND").trim(); const key = rawName.toLowerCase();
+    const safeName = rawName.toUpperCase().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const len = rawName.length; const fontSize = len > 16 ? 42 : len > 12 ? 52 : len > 8 ? 64 : 76;
+    const serifBrands = ["diptyque", "patagonia", "taschen", "phaidon", "new directions"];
+    const geoBrands = ["salomon", "new balance", "acne studios", "uniqlo", "carhartt wip", "studio nicholson", "hay", "snow peak"];
+    const techAccents = { playstation: "#0070d1", valve: "#e04f33", analogue: "#a3a3a3", playdate: "#ffc700", "teenage engineering": "#ff5500", nothing: "#d71921", keychron: "#ff6a00" };
+    let svg = "";
+    if (serifBrands.includes(key)) { svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280"><rect width="900" height="280" fill="#f7f4ee"/><line x1="120" y1="68" x2="780" y2="68" stroke="#d6cfc2" stroke-width="1"/><line x1="120" y1="212" x2="780" y2="212" stroke="#d6cfc2" stroke-width="1"/><text x="450" y="146" text-anchor="middle" dominant-baseline="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" font-weight="500" letter-spacing="10" fill="#1c1917">${safeName}</text></svg>`; }
+    else if (geoBrands.includes(key)) { svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280"><rect width="900" height="280" fill="#f3f4f6"/><rect x="36" y="36" width="828" height="208" fill="none" stroke="#e5e7eb" stroke-width="2"/><text x="450" y="146" text-anchor="middle" dominant-baseline="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="${fontSize}" font-weight="800" letter-spacing="13" fill="#111827">${safeName}</text></svg>`; }
+    else if (techAccents[key]) { const accent = techAccents[key]; svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280"><rect width="900" height="280" fill="#0d1017"/><rect x="0" y="0" width="900" height="4" fill="${accent}" opacity="0.85"/><rect x="32" y="32" width="836" height="216" rx="12" fill="none" stroke="${accent}" stroke-opacity="0.25" stroke-width="1.5"/><circle cx="76" cy="140" r="6" fill="${accent}" opacity="0.9"/><text x="458" y="146" text-anchor="middle" dominant-baseline="middle" font-family="'SF Mono', Consolas, 'Courier New', monospace" font-size="${fontSize}" font-weight="700" letter-spacing="8" fill="#f8fafc">${safeName}</text></svg>`; }
+    else { svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280"><rect width="900" height="280" fill="#f4f4f5"/><text x="450" y="146" text-anchor="middle" dominant-baseline="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="${fontSize}" font-weight="700" letter-spacing="8" fill="#27272a">${safeName}</text></svg>`; }
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    
 function getBannerSrc(brand) {
     const defaultMatch = DEFAULT_BRANDS.find(d => d.name === brand.name || d.id === brand.id);
     if (!brand.banner || brand.banner.includes("wikimedia.org")) {
         if (defaultMatch?.banner) return defaultMatch.banner;
-        if (brand.url) {
-            try {
-                return `https://www.google.com/s2/favicons?domain=${new URL(brand.url).hostname}&sz=256`;
-                } catch (e) {}
-        }
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200"><rect width="600" height="200" fill="#ffffff"/><text x="300" y="112" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="800" letter-spacing="2" fill="#111111">${String(brand?.name || "").replace(/&/g, "&amp;").toUpperCase()}</text></svg>`;
-        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+       return generateBrandBannerSvg(brand);
     }
     if (brand.banner.startsWith("images/") && brand.banner.includes(" ")) {
         return encodeURI(brand.banner.replace(/\s+/g, "-"));
