@@ -9,7 +9,7 @@
        <meta property="og:description" content="Explore authentic brands, check verified ratings and reviews from shoppers, and discover your next favorite brand on Go Find Me.">
         <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="show-landing">
 
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
 
@@ -93,7 +93,7 @@
                 <button type="button" class="mobile-menu-btn" aria-label="Menu" onclick="toggleMobileSidebar()">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
-                <h1 class="logo-title">
+                <h1 class="logo-title "id="headerLogo" role="button" tabindex="0" title="Back to Home" onclick="showLandingPage()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showLandingPage();}>
                     g<span class="logo-magnifier">
                         <svg viewBox="0 0 24 24">
                             <circle cx="10" cy="14" r="7"/>
@@ -141,24 +141,52 @@
                 </div>
             </div>
         </header>
-      <section class="hero-home" id="heroHome">
-          <span class="hero-badge">Curated Brand Directory</span>
-          <h2 class="hero-title">Discover, Rate &amp; Review Iconic Brands</h2>
-          <p class="hero-subtitle">Explore top brands across 6 categories: Sports, Fashion, Games, Everyday Life, Books, and Technology.</p>
-          <button type="button" class="hero-btn" onclick="document.getElementById('grid').scrollIntoView({ behavior: 'smooth' })">Explore All Brands</button>
-      <div class="hero-stats">
-          <span class="hero-stat"><strong>30+</strong> Curated Brands</span>
-          <span class="hero-stat"><strong>6</strong> Categories</span>
-          <span class="hero-stat"><strong>Verified</strong> Community Reviews</span>
-      </div>
-      <div class="hero-pills" role="group" aria-label="Quick category filters">
-          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Sports&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Sports</button>
-          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Fashion&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Fashion</button>
-          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Games&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Games</button>
-          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Everyday Life&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Everyday Life</button>
-          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Books&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Books</button>
-          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Technology&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Technology</button>
-      </div>
+      <section id="landingPage" class="landing-page" aria-label="Welcome">
+      <div class="landing-shell">
+<nav class="landing-topbar" aria-label="Landing navigation">
+<a href="#landingPage" class="landing-logo" onclick="event.preventDefault(); showLandingPage();">go find me</a>
+<div class="landing-nav-links">
+<button type="button" class="landing-nav-link" onclick="enterExplore()">Explore</button>
+<button type="button" class="landing-nav-link" onclick="enterExplore({ focusCategories: true })">Categories</button>
+</div>
+<button type="button" class="landing-signin-btn" onclick="if (typeof openModal === 'function') openModal(); else document.getElementById('openAuthBtn')?.click();">Sign In</button>
+</nav>
+          <div class="landing-hero">
+<span class="landing-badge">Trusted Brand Directory</span>
+<h1 class="landing-title">Discover, Rate &amp; Review Iconic Brands</h1>
+<p class="landing-subtitle">Explore authentic brands across every category, check verified ratings and reviews, and compare your favorites in one place.</p>
+<form class="landing-search-form" id="landingSearchForm" onsubmit="event.preventDefault(); enterExplore({ query: document.getElementById('landingSearch').value });">
+<input type="search" id="landingSearch" class="landing-search-input" placeholder="Search brands (e.g. Nike, Apple, Sony)..." autocomplete="off">
+<button type="submit" class="landing-search-btn">Search</button>
+</form>
+<div class="landing-actions">
+<button type="button" class="landing-cta-btn" onclick="enterExplore()">Explore Brands &rarr;</button>
+</div>
+<div class="landing-pills" role="group" aria-label="Quick category filters">
+<button type="button" class="landing-pill" data-category="All" onclick="enterExplore({ category: 'All' })">All</button>
+<button type="button" class="landing-pill" data-category="Sports" onclick="enterExplore({ category: 'Sports' })">Sports</button>
+<button type="button" class="landing-pill" data-category="Fashion" onclick="enterExplore({ category: 'Fashion' })">Fashion</button>
+<button type="button" class="landing-pill" data-category="Games" onclick="enterExplore({ category: 'Games' })">Games</button>
+<button type="button" class="landing-pill" data-category="Everyday Life" onclick="enterExplore({ category: 'Everyday Life' })">Everyday Life</button>
+<button type="button" class="landing-pill" data-category="Books" onclick="enterExplore({ category: 'Books' })">Books</button>
+<button type="button" class="landing-pill" data-category="Technology" onclick="enterExplore({ category: 'Technology' })">Technology</button>
+</div>
+          </div>
+          <div class="landing-features">
+<div class="landing-feature-card">
+<h3>30+ Curated Brands</h3>
+<p>Explore handpicked iconic brands across sports, fashion, tech, games, and everyday life.</p>
+</div>
+<div class="landing-feature-card">
+<h3>Verified Reviews</h3>
+<p>Read authentic ratings and honest community feedback before choosing a brand.</p>
+</div>
+<div class="landing-feature-card">
+<h3>Save &amp; Compare</h3>
+<p>Bookmark your favorite brands and compare ratings side by side anytime.</p>
+</div>
+</div>
+</div>
       </section>
         
         <div class="section-head">
@@ -245,5 +273,39 @@
     <div class="toast" id="toast"></div>
 
     <script type="module" src="app.js"></script>
+<script>
+(function () {
+document.body.classList.add('show-landing');
+window.showLandingPage = function () {
+var lp = document.getElementById('landingPage');
+if (lp) { lp.classList.remove('landing-leaving'); lp.scrollTop = 0; }
+document.body.classList.add('show-landing');
+};
+window.enterExplore = function (options) {
+var opts = options || {};
+var lp = document.getElementById('landingPage');
+var finish = function () {
+document.body.classList.remove('show-landing');
+if (lp) lp.classList.remove('landing-leaving');
+if (typeof opts.query === 'string') {
+var searchEl = document.getElementById('search');
+if (searchEl) { searchEl.value = opts.query; searchEl.dispatchEvent(new Event('input', { bubbles: true })); }
+}
+if (opts.category) {
+var btns = document.querySelectorAll('.category-item');
+for (var i = 0; i < btns.length; i++) {
+var cat = btns[i].dataset.category || btns[i].textContent.trim();
+if (cat === opts.category) { btns[i].click(); break; }
+}
+}
+if (opts.focusCategories) {
+var sidebar = document.getElementById('sidebar');
+if (sidebar) sidebar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+};
+if (lp) { lp.classList.add('landing-leaving'); setTimeout(finish, 200); } else { finish(); }
+};
+})();
+    </script>
 </body>
 </html>
