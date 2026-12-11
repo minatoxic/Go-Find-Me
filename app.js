@@ -698,7 +698,9 @@ const BRAND_LOGO_FILES = {
 function getBannerSrc(brand) {
     const defaultMatch = DEFAULT_BRANDS.find(d => d.name === brand.name || d.id === brand.id);
     if (!brand.banner || brand.banner.includes("wikimedia.org")) {
-        return defaultMatch?.banner || "";
+        if (defaultMatch?.banner) return defaultMatch.banner;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200"><rect width="600" height="200" fill="#ffffff"/><text x="300" y="112" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="800" letter-spacing="2" fill="#111111">${String(brand?.name || "").replace(/&/g, "&amp;").toUpperCase()}</text></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     if (brand.banner.startsWith("images/") && brand.banner.includes(" ")) {
         return encodeURI(brand.banner.replace(/\s+/g, "-"));
@@ -713,7 +715,9 @@ function getLogoSrc(brand) {
     if (brand?.logo && typeof brand.logo === "string" && (brand.logo.includes("/") || brand.logo.includes("."))) {
         return brand.logo.trim();
     }
-    return BRAND_LOGO_FILES[brand?.name] || "";
+    if (BRAND_LOGO_FILES[brand?.name]) return BRAND_LOGO_FILES[brand?.name];
+    if (brand?.url) { try { return `https://www.google.com/s2/favicons?domain=${new URL(brand.url).hostname}&sz=128`; } catch (e) {} }
+    return "";
 }
 
 function getLogoFallbackText(brand) {
