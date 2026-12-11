@@ -707,7 +707,8 @@ function generateBrandBannerSvg(brand) {
     else if (techAccents[key]) { const accent = techAccents[key]; svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280"><rect width="900" height="280" fill="#0d1017"/><rect x="0" y="0" width="900" height="4" fill="${accent}" opacity="0.85"/><rect x="32" y="32" width="836" height="216" rx="12" fill="none" stroke="${accent}" stroke-opacity="0.25" stroke-width="1.5"/><circle cx="76" cy="140" r="6" fill="${accent}" opacity="0.9"/><text x="458" y="146" text-anchor="middle" dominant-baseline="middle" font-family="'SF Mono', Consolas, 'Courier New', monospace" font-size="${fontSize}" font-weight="700" letter-spacing="8" fill="#f8fafc">${safeName}</text></svg>`; }
     else { svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280"><rect width="900" height="280" fill="#f4f4f5"/><text x="450" y="146" text-anchor="middle" dominant-baseline="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="${fontSize}" font-weight="700" letter-spacing="8" fill="#27272a">${safeName}</text></svg>`; }
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    
+}
+
 function getBannerSrc(brand) {
     const defaultMatch = DEFAULT_BRANDS.find(d => d.name === brand.name || d.id === brand.id);
     if (!brand.banner || brand.banner.includes("wikimedia.org")) {
