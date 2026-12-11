@@ -699,6 +699,11 @@ function getBannerSrc(brand) {
     const defaultMatch = DEFAULT_BRANDS.find(d => d.name === brand.name || d.id === brand.id);
     if (!brand.banner || brand.banner.includes("wikimedia.org")) {
         if (defaultMatch?.banner) return defaultMatch.banner;
+        if (brand.url) {
+            try {
+                return `https://www.google.com/s2/favicons?domain=${new URL(brand.url).hostname}&sz=256`;
+                } catch (e) {}
+        }
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200"><rect width="600" height="200" fill="#ffffff"/><text x="300" y="112" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="800" letter-spacing="2" fill="#111111">${String(brand?.name || "").replace(/&/g, "&amp;").toUpperCase()}</text></svg>`;
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
