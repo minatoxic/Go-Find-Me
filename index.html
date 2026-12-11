@@ -145,7 +145,20 @@
           <span class="hero-badge">Curated Brand Directory</span>
           <h2 class="hero-title">Discover, Rate &amp; Review Iconic Brands</h2>
           <p class="hero-subtitle">Explore top brands across 6 categories: Sports, Fashion, Games, Everyday Life, Books, and Technology.</p>
-          <button type="button" class="hero-btn" onclick="document.getElementById('grid').scrollIntoView({ behavior: 'smooth' })">Explore Brands</button>
+          <button type="button" class="hero-btn" onclick="document.getElementById('grid').scrollIntoView({ behavior: 'smooth' })">Explore All Brands</button>
+      <div class="hero-stats">
+          <span class="hero-stat"><strong>30+</strong> Curated Brands</span>
+          <span class="hero-stat"><strong>6</strong> Categories</span>
+          <span class="hero-stat"><strong>Verified</strong> Community Reviews</span>
+      </div>
+      <div class="hero-pills" role="group" aria-label="Quick category filters">
+          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Sports&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Sports</button>
+          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Fashion&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Fashion</button>
+          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Games&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Games</button>
+          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Everyday Life&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Everyday Life</button>
+          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Books&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Books</button>
+          <button type="button" class="hero-pill" onclick="document.querySelector('.category-item[data-category=&quot;Technology&quot;]')?.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' });">Technology</button>
+      </div>
       </section>
         
         <div class="section-head">
