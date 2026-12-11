@@ -692,7 +692,8 @@ const BRAND_LOGO_FILES = {
     "Muji": "logos/muji_logo_gfm.png",
     "Aesop": "logos/aesop_logo_gfm.png",
     "Penguin Books": "logos/penguin_books_logo_gfm.png",
-    "Framework": "logos/framework_logo_gfm.png"
+    "Framework": "logos/framework_logo_gfm.png",
+    "Valve": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Valve_logo.svg"
 };
 function generateBrandBannerSvg(brand) {
     const rawName = (brand?.name || "BRAND").trim(); const key = rawName.toLowerCase();
