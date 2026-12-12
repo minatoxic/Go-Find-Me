@@ -1474,3 +1474,16 @@ body.show-landing #landingPage { display: block; visibility: visible; position: 
 .detail-ownership button, .detail-ownership a, .detail-ownership .ownership-chip, .brand-relations-section .brand-relation-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #ffffff; cursor: pointer; font-size: 13px; font-weight: 600; color: #0f172a; transition: all 0.15s ease; }
 .detail-ownership button:hover, .detail-ownership a:hover, .detail-ownership .ownership-chip:hover, .brand-relations-section .brand-relation-chip:hover { border-color: #0f172a; background: #f8fafc; }
 .detail-ownership button img, .detail-ownership a img, .detail-ownership .ownership-chip img, .brand-relations-section .brand-relation-chip img { width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important; object-fit: contain; flex-shrink: 0; display: block; }
+.sidebar-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+.privacy-link-btn { width: 100%; text-align: left; background: transparent; border: none; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.15s ease; }
+.privacy-link-btn:hover { background: #f1f5f9; color: #0f172a; }
+.privacy-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 2000; }
+.privacy-modal-overlay.hidden { display: none; }
+.privacy-modal-card { background: #ffffff; border-radius: 16px; max-width: 540px; width: 100%; padding: 24px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2); color: #0f172a; }
+.privacy-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.privacy-modal-header h2 { margin: 0; font-size: 20px; }
+.privacy-close-btn { background: #f1f5f9; border: none; border-radius: 999px; width: 32px; height: 32px; font-size: 20px; line-height: 1; cursor: pointer; color: #0f172a; }
+.privacy-close-btn:hover { background: #e2e8f0; }
+.privacy-modal-body p { font-size: 14px; line-height: 1.6; color: #334155; margin-bottom: 12px; }
+.privacy-modal-body ul { padding-left: 18px; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; color: #334155; }
+.privacy-rule-highlight { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; }
