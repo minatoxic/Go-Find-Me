@@ -1522,7 +1522,7 @@ async function handleAvatarChange(event) {
 window.handleAvatarChange = handleAvatarChange;
 
 const MAX_BRAND_VISITS = 400;
-function getUserBrandVisitMap() {
+function getLocalVisitTotals() { try { return JSON.parse(localStorage.getItem("gfm_brand_visit_totals") || "{}"); } catch (e) { return {}; } } function saveLocalVisitTotal(brandId, total) { try { const totals = getLocalVisitTotals(); totals[brandId] = total; localStorage.setItem("gfm_brand_visit_totals", JSON.stringify(totals)); } catch (e) {} } function getUserBrandVisitMap() {
     try {
         return JSON.parse(localStorage.getItem("gfm_user_brand_visits") || "{}");
     } catch (e) {
@@ -1549,7 +1549,7 @@ async function openBrandDetail(brandId) {
     activeReviewSort = "recent";
 
     const nextVisits = (brand.visits || 0) + 1;
-    brand.visits = nextVisits;
+    brand.visits = nextVisits; saveLocalVisitTotal(brand.id, nextVisits);
 
     const page = document.getElementById("brandDetailPage");
     if (page) {
@@ -1561,7 +1561,7 @@ async function openBrandDetail(brandId) {
     renderCatalog();
 
     try {
-        await supabase.from("brands").update({ visits: nextVisits }).eq("id", brand.id);
+        const { error: visitError } = await supabase.from("brands").update({ visit_count: nextVisits }).eq("id", brand.id); if (visitError) { console.warn("Supabase visit_count update failed:", visitError.message); }
     } catch (err) {
         console.warn("Could not persist brand visit:", err);
     }
@@ -1749,7 +1749,7 @@ async function submitReview(brandId) {
         return;
     }
 
-    const username = currentProfile?.username || currentUser.email?.split("@")[0] || "User";
+    const username = currentProfile?.username || currentUser.email?.split("@")[0] || "User"; try {
     const { data, error } = await supabase
         .from("reviews")
         .insert({
@@ -1771,11 +1771,11 @@ async function submitReview(brandId) {
     }
 
     if (data) {
-        reviews.unshift(data);
+        reviews.unshift(data); commentInput.value = "";
     }
     renderCatalog();
     renderBrandDetail(brandId);
-    showToast(t.reviewPosted);
+    showToast(t.reviewPosted); } catch (err) { if (errEl) errEl.textContent = err?.message || "Could not save review."; return; }
 }
 window.submitReview = submitReview;
 
@@ -1969,7 +1969,7 @@ async function fetchInitialData() {
         supabase.from("reviews").select("*").order("created_at", { ascending: false })
     ]);
         if (brandsError || reviewsError) throw brandsError || reviewsError;
-    brands = Array.isArray(brandsData) && brandsData.length ? brandsData.map(b => { const fb = DEFAULT_BRANDS.find(d => d.name && b.name && d.name.trim().toLowerCase() === b.name.trim().toLowerCase()); const raw = b.url || b.website || b.website_url || b.official_url || b.site_url || b.link || (fb ? fb.url : ""); const url = raw && !/^https?:\/\//i.test(raw) ? "https://" + raw : raw; return { ...(fb || {}), ...b, url: url || "" }; }) : DEFAULT_BRANDS;
+    const localVisitTotals = getLocalVisitTotals(); brands = Array.isArray(brandsData) && brandsData.length ? brandsData.map(b => { const fb = DEFAULT_BRANDS.find(d => d.name && b.name && d.name.trim().toLowerCase() === b.name.trim().toLowerCase()); const raw = b.url || b.website || b.website_url || b.official_url || b.site_url || b.link || (fb ? fb.url : ""); const url = raw && !/^https?:\/\//i.test(raw) ? "https://" + raw : raw; const serverVisits = Number(b.visit_count ?? b.visits ?? fb?.visits ?? 0); const localVisits = Number(localVisitTotals[b.id] || 0); return { ...(fb || {}), ...b, visits: Math.max(serverVisits, localVisits), url: url || "" }; }) : DEFAULT_BRANDS;
     reviews = Array.isArray(reviewsData) ? reviewsData : [];
     } catch (err) {
         console.error("Erreur lors du chargement des données Supabase :", err);
