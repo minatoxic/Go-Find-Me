@@ -1546,3 +1546,15 @@ padding: 10px 12px;
   color: #64748b;
   font-style: italic;
 }
+#modalOverlay, .modal-overlay {
+  z-index: 3000 !important;
+}
+#toast, .toast {
+  z-index: 4000 !important;
+}
+.form-error {
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
