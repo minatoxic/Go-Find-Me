@@ -55,7 +55,15 @@
             </span>
             <span class="cat-count" id="count-Games">0</span>
         </button>
-
+<div id="gamesSubcategories" class="subcategory-list hidden">
+    <button type="button" class="subcategory-btn active" data-subcategory="All">All Games</button>
+    <button type="button" class="subcategory-btn" data-subcategory="Companies">Companies</button>
+    <button type="button" class="subcategory-btn" data-subcategory="Devs">Devs</button>
+    <button type="button" class="subcategory-btn" data-subcategory="Indie Games">Indie Games</button>
+    <button type="button" class="subcategory-btn" data-subcategory="2A Games">2A Games</button>
+    <button type="button" class="subcategory-btn" data-subcategory="AAA Games">AAA Games</button>
+    <button type="button" class="subcategory-btn" data-subcategory="Mobile Games">Mobile Games</button>
+</div>
         <button type="button" class="category-item" data-category="Everyday Life">
             <span class="category-left">
                 <span class="cat-icon" aria-hidden="true">
@@ -281,7 +289,7 @@
 
     <div class="toast" id="toast"></div>
 
-    <script type="module" src="app.js?v=11"></script>
+    <script type="module" src="app.js?v=12"></script>
 <script>
 (function () {
 document.body.classList.add('show-landing');
