@@ -1468,3 +1468,9 @@ body.show-landing #landingPage { display: block; visibility: visible; position: 
   color: #ffffff;
   font-weight: 600;
 }
+.brand-relations-section { margin-top: 16px; }
+.brand-relations-section h4 { font-size: 13px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.brand-relations-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-ownership button, .detail-ownership a, .detail-ownership .ownership-chip, .brand-relations-section .brand-relation-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #ffffff; cursor: pointer; font-size: 13px; font-weight: 600; color: #0f172a; transition: all 0.15s ease; }
+.detail-ownership button:hover, .detail-ownership a:hover, .detail-ownership .ownership-chip:hover, .brand-relations-section .brand-relation-chip:hover { border-color: #0f172a; background: #f8fafc; }
+.detail-ownership button img, .detail-ownership a img, .detail-ownership .ownership-chip img, .brand-relations-section .brand-relation-chip img { width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important; object-fit: contain; flex-shrink: 0; display: block; }
