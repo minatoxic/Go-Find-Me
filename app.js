@@ -1633,6 +1633,8 @@ function renderBrandDetail(brandId) {
                         <span class="score">${Number(rev.rating).toFixed(1)}/10</span>
                     </div>
                     <p class="review-text">${escapeHtml(rev.comment || "")}</p>
+                    ${rev.proof_url ? `<div class="review-proof-preview"><a href="${escapeHtml(rev.proof_url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(rev.proof_url)}" alt="Review proof" loading="lazy"><span>View proof</span></a></div>` : ""}
+                    ${rev.ai_reason ? `<div class="review-ai-note">AI check: ${escapeHtml(rev.ai_reason)}</div>` : ""}
                     <div class="review-footer">
                         <span class="review-date">${dateStr}</span>
                         <div class="vote-area">
@@ -1693,13 +1695,18 @@ function renderBrandDetail(brandId) {
                     <label for="reviewRatingInput">${t.ratingLabel}</label>
                     <input type="number" id="reviewRatingInput" min="0" max="10" step="0.5" value="8" style="width:76px;">
                     <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-                        <input type="checkbox" id="reviewVerifiedInput">
+                        <input type="checkbox" id="reviewVerifiedInput" onchange="toggleProofInput()">
                         <span>${t.verifiedCheckbox}</span>
                     </label>
                 </div>
                 <button class="submit-review-btn" onclick="submitReview(${brand.id})">${t.postReview}</button>
             </div>
-            <div class="form-error" id="reviewError"></div>
+            <div id="reviewProofContainer" class="review-proof-box hidden">
+                    <label for="reviewProofInput">Upload proof (receipt, order confirmation, or screenshot — required for Verified)</label>
+                    <input type="file" id="reviewProofInput" accept="image/*">
+                    <p class="review-proof-hint">Your proof will be shown with your review and verified by AI.</p>
+                </div>
+                <div class="form-error" id="reviewError"></div>
         </div>
 
         <div class="reviews-section">
@@ -1719,6 +1726,42 @@ function renderBrandDetail(brandId) {
             ${reviewsHtml}
         </div>
     `;
+}
+
+function toggleProofInput() {
+    const checked = Boolean(document.getElementById("reviewVerifiedInput")?.checked);
+    const box = document.getElementById("reviewProofContainer");
+    if (box) box.classList.toggle("hidden", !checked);
+}
+window.toggleProofInput = toggleProofInput;
+
+function compressProofImage(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const maxDim = 1200;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    const ratio = Math.min(maxDim / w, maxDim / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.78);
+            };
+            img.onerror = () => resolve(file);
+            img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+    });
 }
 
 async function submitReview(brandId) {
@@ -1749,7 +1792,28 @@ async function submitReview(brandId) {
         return;
     }
 
-    const username = currentProfile?.username || currentUser.email?.split("@")[0] || "User"; try {
+    const proofFile = document.getElementById("reviewProofInput")?.files?.[0];
+    if (isVerified && !proofFile) {
+        if (errEl) errEl.textContent = "Please attach a proof image to request a Verified badge.";
+        return;
+    }
+
+    const username = currentProfile?.username || currentUser.email?.split("@")[0] || "User";
+    try {
+        let proofUrl = "";
+        if (proofFile) {
+            const compressed = await compressProofImage(proofFile);
+            const filePath = `${currentUser.id}/${brandId}_${Date.now()}.jpg`;
+            const { error: uploadErr } = await supabase.storage
+                .from("review-proofs")
+                .upload(filePath, compressed, { contentType: "image/jpeg", upsert: false });
+            if (uploadErr) {
+                if (errEl) errEl.textContent = "Proof upload failed: " + uploadErr.message;
+                return;
+            }
+            const { data: pub } = supabase.storage.from("review-proofs").getPublicUrl(filePath);
+            proofUrl = pub?.publicUrl || "";
+        }
     const { data, error } = await supabase
         .from("reviews")
         .insert({
@@ -1758,7 +1822,8 @@ async function submitReview(brandId) {
             username,
             rating,
             comment,
-            is_verified: isVerified,
+            is_verified: false,
+            ...(proofUrl ? { proof_url: proofUrl } : {}),
             upvotes: 0,
             downvotes: 0
         })
@@ -1771,6 +1836,27 @@ async function submitReview(brandId) {
     }
 
     if (data) {
+        if (proofUrl) {
+            try {
+                const brand = brands.find(b => Number(b.id) === Number(brandId));
+                const { data: aiRes, error: fnErr } = await supabase.functions.invoke("verify-review-proof", {
+                    body: {
+                        reviewId: data.id,
+                        brandName: brand?.name || "",
+                        comment,
+                        rating,
+                        proofUrl
+                    }
+                });
+                if (!fnErr && aiRes) {
+                    data.is_verified = Boolean(aiRes.verified);
+                    if (aiRes.reason) data.ai_reason = aiRes.reason;
+                    showToast(aiRes.verified ? "Review verified by AI!" : "Proof not validated by AI — posted as Unverified.");
+                }
+            } catch (aiErr) {
+                console.warn("AI verification unavailable:", aiErr);
+            }
+        }
         reviews.unshift(data); commentInput.value = "";
     }
     renderCatalog();
