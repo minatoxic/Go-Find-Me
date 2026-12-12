@@ -1491,3 +1491,58 @@ body.show-landing #landingPage { display: block; visibility: visible; position: 
     margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(148, 163, 184, 0.25); display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 13px; color: #64748b; }
 .landing-privacy-btn { background: transparent; border: none; color: #0f172a; font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: underline; padding: 4px 6px; }
 .landing-privacy-btn:hover { color: #2563eb; }
+.review-proof-box {
+margin-top: 10px;
+padding: 10px 12px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.review-proof-box.hidden {
+  display: none;
+}
+.review-proof-box label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.review-proof-hint {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+.review-proof-preview {
+  margin-top: 10px;
+}
+.review-proof-preview a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  text-decoration: none;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.review-proof-preview a:hover {
+  border-color: #0f172a;
+}
+.review-proof-preview img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+.review-ai-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+  font-style: italic;
+}
