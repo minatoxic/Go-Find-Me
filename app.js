@@ -625,7 +625,7 @@ let activeReviewFilter = "all";
 let activeReviewSort = "recent";
 let pendingUnverifiedEmail = "";
 
-let brands = [];
+// brands initialized with DEFAULT_BRANDS below
 let reviews = [];
 let userVotes = {};
 
@@ -661,6 +661,7 @@ const DEFAULT_BRANDS = [
     { id: 30, name: "Keychron", logo: "KC", category: "Technology", description: "Customizable wireless mechanical keyboards designed for creators and developers.", url: "https://www.keychron.com", banner: "", visits: 0, listed_date: "2026-01", tier: "classic" },
     { id: 23, name: "Hay", logo: "HY", category: "Everyday Life", description: "Contemporary Danish furniture, lighting, and everyday home accessories.", url: "https://www.hay.com", banner: "", visits: 0, listed_date: "2025-06", tier: "classic" },
 ];
+let brands = [...DEFAULT_BRANDS];
 
 const TIER_MAPPINGS = {
     "Nike": "premium",
@@ -1942,7 +1943,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     applyTranslations();
-    await fetchInitialData();
+    renderCatalog(); await fetchInitialData();
 
     const { data: { session } } = await supabase.auth.getSession();
     await loadUserSessionData(session?.user || null);
