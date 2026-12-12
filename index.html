@@ -7,7 +7,7 @@
     <meta name="description" content="Explore authentic brands, check verified ratings and reviews from shoppers, and discover your next favorite brand on Go Find Me.">
     <meta property="og:title" content="Go Find Me — Brand Ratings & Reviews">
        <meta property="og:description" content="Explore authentic brands, check verified ratings and reviews from shoppers, and discover your next favorite brand on Go Find Me.">
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f172a'/%3E%3Ccircle cx='14.5' cy='14.5' r='6.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3Cline x1='19.3' y1='19.3' x2='24' y2='24' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpolygon points='17.5,11.5 15.4,15.4 11.5,17.5 13.6,13.6' fill='%233b82f6'/%3E%3Ccircle cx='14.5' cy='14.5' r='1' fill='%23ffffff'/%3E%3C/svg%3E"> <link rel="stylesheet" href="styles.css?v=8">
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f172a'/%3E%3Ccircle cx='14.5' cy='14.5' r='6.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3Cline x1='19.3' y1='19.3' x2='24' y2='24' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpolygon points='17.5,11.5 15.4,15.4 11.5,17.5 13.6,13.6' fill='%233b82f6'/%3E%3Ccircle cx='14.5' cy='14.5' r='1' fill='%23ffffff'/%3E%3C/svg%3E"> <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body class="show-landing">
 
@@ -85,7 +85,23 @@
             </span>
             <span class="cat-count" id="count-Technology">0</span>
         </button>
-    </aside>
+        <button type="button" class="category-item" data-category="Food">
+                <span class="category-left">
+                    <span class="cat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                    </span>
+                    <span class="cat-label" data-cat-name="Food">Food</span>
+                </span>
+                <span class="cat-count" id="count-Food">0</span>
+            </button>
+            <div id="foodSubcategories" class="subcategory-list hidden">
+                <button type="button" class="subcategory-btn active" data-subcategory="All">All Food</button>
+                <button type="button" class="subcategory-btn" data-subcategory="Restaurant">Restaurant</button>
+                <button type="button" class="subcategory-btn" data-subcategory="Beverages">Beverages</button>
+                <button type="button" class="subcategory-btn" data-subcategory="Snacks &amp; Sweets">Snacks &amp; Sweets</button>
+                <button type="button" class="subcategory-btn" data-subcategory="Frozen &amp; Groceries">Frozen &amp; Groceries</button>
+            </div>
+        </aside>
 
     <main>
         <header>
@@ -265,7 +281,7 @@
 
     <div class="toast" id="toast"></div>
 
-    <script type="module" src="app.js?v=8"></script>
+    <script type="module" src="app.js?v=9"></script>
 <script>
 (function () {
 document.body.classList.add('show-landing');
