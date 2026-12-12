@@ -26,7 +26,7 @@ const FLAGS = {
     at: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="18" height="4" y="0" fill="#ed2939"/><rect width="18" height="4" y="4" fill="#fff"/><rect width="18" height="4" y="8" fill="#ed2939"/></svg>`,
     it: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="6" height="12" x="0" fill="#009246"/><rect width="6" height="12" x="6" fill="#fff"/><rect width="6" height="12" x="12" fill="#ce2b37"/></svg>`,
     br: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="18" height="12" fill="#009b3a"/><polygon points="9,1.8 15.8,6 9,10.2 2.2,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.3" fill="#002776"/></svg>`,
-    pt: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="7" height="12" x="0" fill="#006600"/><rect width="11" height="12" x="7" fill="#ff0000"/><circle cx="7" cy="6" r="2.2" fill="#ffdf00" stroke="#000" stroke-width="0.4"/></svg>`
+    pt: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="7" height="12" x="0" fill="#006600"/><rect width="11" height="12" x="7" fill="#ff0000"/><circle cx="7" cy="6" r="2.2" fill="#ffdf00" stroke="#000" stroke-width="0.4"/></svg>`, jp: `<svg class="flag-icon" viewBox="0 0 18 12"><rect width="18" height="12" fill="#fff"/><circle cx="9" cy="6" r="3.4" fill="#bc002d"/></svg>`
 };
 
 const COUNTRY_LANGUAGES = [
@@ -661,7 +661,7 @@ const DEFAULT_BRANDS = [
     { id: 30, name: "Keychron", logo: "KC", category: "Technology", description: "Customizable wireless mechanical keyboards designed for creators and developers.", url: "https://www.keychron.com", banner: "", visits: 0, listed_date: "2026-01", tier: "classic" },
     { id: 23, name: "Hay", logo: "HY", category: "Everyday Life", description: "Contemporary Danish furniture, lighting, and everyday home accessories.", url: "https://www.hay.com", banner: "", visits: 0, listed_date: "2025-06", tier: "classic" },
 ];
-let brands = [...DEFAULT_BRANDS];
+let brands = [...DEFAULT_BRANDS]; const AVAILABILITY_COUNTRY_NAMES = { ...Object.fromEntries(COUNTRY_LANGUAGES.map(c => [c.code, c.name])), jp: "Japan" }; const BRAND_AVAILABILITY = { "Nike": "worldwide", "Adidas": "worldwide", "A.P.C.": ["fr", "be", "ch", "gb", "de", "it", "es", "us", "ca", "jp", "au"], "Nintendo": "worldwide", "Muji": "worldwide", "Penguin Books": "worldwide", "COS": ["fr", "be", "ch", "gb", "de", "at", "it", "es", "pt", "us", "ca", "au", "jp"], "Arc'teryx": ["ca", "us", "gb", "fr", "de", "ch", "at", "jp", "au"], "Framework": ["us", "ca", "gb", "fr", "de", "at", "be", "it", "es", "au"], "Aesop": ["au", "us", "ca", "gb", "fr", "be", "ch", "de", "at", "it", "es", "jp", "br"], "Patagonia": "worldwide", "Salomon": "worldwide", "New Balance": "worldwide", "Acne Studios": ["fr", "gb", "de", "it", "es", "be", "ch", "us", "ca", "jp", "au"], "Uniqlo": "worldwide", "Carhartt WIP": ["fr", "be", "ch", "de", "at", "gb", "it", "es", "pt", "us", "ca", "jp", "au"], "Studio Nicholson": ["gb", "fr", "de", "it", "es", "us", "jp"], "PlayStation": "worldwide", "Valve": "worldwide", "Analogue": "worldwide", "Playdate": "worldwide", "Diptyque": ["fr", "be", "ch", "gb", "de", "it", "es", "us", "ca", "jp", "au", "sa"], "Hay": ["fr", "be", "ch", "de", "at", "gb", "it", "es", "us", "ca", "jp", "au"], "Snow Peak": ["jp", "us", "gb", "fr", "de", "au"], "Taschen": "worldwide", "Phaidon": "worldwide", "New Directions": ["us", "ca", "gb", "au"], "Teenage Engineering": "worldwide", "Nothing": ["gb", "fr", "de", "at", "it", "es", "pt", "be", "ch", "us", "ca", "jp", "au", "sa", "ma"], "Keychron": "worldwide" }; function renderAvailability(brand, detailed = false) { const avail = BRAND_AVAILABILITY[brand?.name] || "worldwide"; const worldwideLabel = currentLang === "fr" ? "Tous les pays" : "Worldwide"; if (avail === "worldwide") { return `<div class="availability-badge" title="${escapeHtml(worldwideLabel)}"><svg class="availability-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>${escapeHtml(worldwideLabel)}</span></div>`; } const codes = Array.isArray(avail) ? avail.filter(c => FLAGS[c]) : []; if (!codes.length) return ""; if (detailed) { const itemsHtml = codes.map(code => { const name = AVAILABILITY_COUNTRY_NAMES[code] || code.toUpperCase(); return `<span class="availability-country-item" title="${escapeHtml(name)}">${FLAGS[code]}<span>${escapeHtml(name)}</span></span>`; }).join(""); return `<div class="availability-badge"><div class="availability-flags">${itemsHtml}</div></div>`; } const maxCompact = 4; const visible = codes.slice(0, maxCompact); const extra = codes.length - visible.length; const flagsHtml = visible.map(code => { const name = AVAILABILITY_COUNTRY_NAMES[code] || code.toUpperCase(); return `<span class="availability-flag-wrap" title="${escapeHtml(name)}">${FLAGS[code]}</span>`; }).join(""); const moreHtml = extra > 0 ? `<span class="availability-more">+${extra}</span>` : ""; return `<div class="availability-badge"><div class="availability-flags">${flagsHtml}${moreHtml}</div></div>`; }
 
 const TIER_MAPPINGS = {
     "Nike": "premium",
@@ -1599,7 +1599,7 @@ function renderBrandDetail(brandId) {
             </div>
         </div>
 
-        <p class="description">${getBrandDescription(brand)}</p>
+        <p class="description">${getBrandDescription(brand)}</p><div class="detail-availability">${renderAvailability(brand, true)}</div>
 
         <div class="brand-ratings-summary">
             <div class="summary-box">
@@ -1867,7 +1867,7 @@ function renderCatalog() {
                     ` : ""}
 
                     <div class="description-container">
-                        <p class="description">${escapeHtml(descriptionText)}</p>${popularProductHtml}
+                        <p class="description">${escapeHtml(descriptionText)}</p>${popularProductHtml}${renderAvailability(brand)}
                         <div class="metrics">
                             <span>${t.visits}: ${brand.visits || 0}</span>
                             <span>${t.listed}: ${brand.listed_date || ""}</span>
