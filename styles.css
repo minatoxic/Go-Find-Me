@@ -211,7 +211,7 @@ header {
 h1.logo-title {
     font-size: 32px;
     font-weight: 800;
-    letter-spacing: -1.2px;
+    letter-spacing: -1.2px; white-space: nowrap; flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     color: var(--text-main);
@@ -1360,7 +1360,7 @@ html[dir="rtl"] .modal input {
 #landingPage { display: none; }
 body.show-landing { overflow: hidden; }
 body.show-landing #sidebar, body.show-landing main { visibility: hidden; }
-body.show-landing #landingPage { display: block; position: fixed; inset: 0; width: 100vw; min-height: 100vh; overflow-y: auto; z-index: 900; background-color: #f8fafc; background-image: radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.13), transparent 44%), radial-gradient(circle at 82% 14%, rgba(14, 165, 233, 0.11), transparent 40%), linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px; transition: opacity 0.2s ease, transform 0.2s ease; }
+body.show-landing #landingPage { display: block; visibility: visible; position: fixed; inset: 0; width: 100vw; height: 100vh; overflow-y: auto; z-index: 900; background-color: #f8fafc; background-image: radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.13), transparent 44%), radial-gradient(circle at 82% 14%, rgba(14, 165, 233, 0.11), transparent 40%), linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px; transition: opacity 0.2s ease, transform 0.2s ease; }
 #landingPage.landing-leaving { opacity: 0; transform: scale(0.99); pointer-events: none; }
 .modal-overlay, #modalOverlay { z-index: 1100; }
 .landing-shell { min-height: 100vh; max-width: 1160px; margin: 0 auto; padding: 24px 28px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
