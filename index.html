@@ -7,7 +7,7 @@
     <meta name="description" content="Explore authentic brands, check verified ratings and reviews from shoppers, and discover your next favorite brand on Go Find Me.">
     <meta property="og:title" content="Go Find Me — Brand Ratings & Reviews">
        <meta property="og:description" content="Explore authentic brands, check verified ratings and reviews from shoppers, and discover your next favorite brand on Go Find Me.">
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f172a'/%3E%3Ccircle cx='14.5' cy='14.5' r='6.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3Cline x1='19.3' y1='19.3' x2='24' y2='24' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpolygon points='17.5,11.5 15.4,15.4 11.5,17.5 13.6,13.6' fill='%233b82f6'/%3E%3Ccircle cx='14.5' cy='14.5' r='1' fill='%23ffffff'/%3E%3C/svg%3E"> <link rel="stylesheet" href="styles.css?v=10">
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f172a'/%3E%3Ccircle cx='14.5' cy='14.5' r='6.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3Cline x1='19.3' y1='19.3' x2='24' y2='24' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpolygon points='17.5,11.5 15.4,15.4 11.5,17.5 13.6,13.6' fill='%233b82f6'/%3E%3Ccircle cx='14.5' cy='14.5' r='1' fill='%23ffffff'/%3E%3C/svg%3E"> <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body class="show-landing">
 
@@ -109,7 +109,10 @@
                 <button type="button" class="subcategory-btn" data-subcategory="Snacks &amp; Sweets">Snacks &amp; Sweets</button>
                 <button type="button" class="subcategory-btn" data-subcategory="Frozen &amp; Groceries">Frozen &amp; Groceries</button>
             </div>
-        </aside>
+        <div class="sidebar-footer">
+      <button type="button" class="privacy-link-btn" onclick="openPrivacyPolicy()">Privacy Policy</button>
+    </div>
+    </aside>
 
     <main>
         <header>
@@ -289,7 +292,27 @@
 
     <div class="toast" id="toast"></div>
 
-    <script type="module" src="app.js?v=12"></script>
+    <div id="privacyModal" class="privacy-modal-overlay hidden" onclick="if (event.target === this) closePrivacyPolicy()">
+      <div class="privacy-modal-card" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+        <div class="privacy-modal-header">
+          <h2 id="privacyModalTitle">Privacy Policy</h2>
+          <button type="button" class="privacy-close-btn" onclick="closePrivacyPolicy()" aria-label="Close">×</button>
+        </div>
+        <div class="privacy-modal-body">
+          <p>Welcome to <strong>Go Find Me</strong>. Your privacy matters to us. Here are the essential rules governing your use of the platform:</p>
+          <ul>
+            <li><strong>Account &amp; Profile Data:</strong> When you create an account, we store only your email, username, country preference, favorites, and submitted reviews via Supabase.</li>
+            <li><strong>No Data Selling:</strong> We never sell, rent, or trade your personal information to third-party advertisers or data brokers.</li>
+            <li><strong>Local Storage:</strong> Language settings and visit counters are stored locally in your browser to improve your experience.</li>
+            <li><strong>Your Rights:</strong> You may edit your profile information or request deletion of your account and reviews at any time.</li>
+          </ul>
+          <div class="privacy-rule-highlight">
+            <strong>Fair Use &amp; 400-Visit Limit Rule:</strong> To prevent automated scraping, spam, and abusive traffic, you are strictly not allowed to visit the same brand or website more than <strong>400 times</strong>. Access is automatically blocked once the 400-visit threshold is reached.
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="app.js?v=13"></script>
 <script>
 (function () {
 document.body.classList.add('show-landing');
