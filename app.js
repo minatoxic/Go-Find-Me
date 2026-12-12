@@ -1885,14 +1885,21 @@ function renderCatalog() {
 }
 
 async function fetchInitialData() {
-    const [{ data: brandsData }, { data: reviewsData }] = await Promise.all([
+    try {
+        const [{ data: brandsData , error: brandsError}, { data: reviewsData, error: reviewsError }] = await Promise.all([
         supabase.from("brands").select("*").order("id", { ascending: true }),
         supabase.from("reviews").select("*").order("created_at", { ascending: false })
     ]);
-
+        if (brandsError || reviewsError) throw brandsError || reviewsError;
     brands = Array.isArray(brandsData) && brandsData.length ? brandsData.map(b => { const fb = DEFAULT_BRANDS.find(d => d.name && b.name && d.name.trim().toLowerCase() === b.name.trim().toLowerCase()); const raw = b.url || b.website || b.website_url || b.official_url || b.site_url || b.link || (fb ? fb.url : ""); const url = raw && !/^https?:\/\//i.test(raw) ? "https://" + raw : raw; return { ...(fb || {}), ...b, url: url || "" }; }) : DEFAULT_BRANDS;
     reviews = Array.isArray(reviewsData) ? reviewsData : [];
-    renderCatalog();
+    } catch (err) {
+        console.error("Erreur lors du chargement des données Supabase :", err);
+        brands = DEFAULT_BRANDS;
+        reviews = [];
+    } finally {
+        renderCatalog();
+    }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
