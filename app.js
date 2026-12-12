@@ -1703,7 +1703,7 @@ function renderBrandDetail(brandId) {
             </div>
             <div id="reviewProofContainer" class="review-proof-box hidden">
                     <label for="reviewProofInput">Upload proof (receipt, order confirmation, or screenshot — required for Verified)</label>
-                    <input type="file" id="reviewProofInput" accept="image/*">
+                    <input type="file" id="reviewProofInput" accept="image/*,.pdf">
                     <p class="review-proof-hint">Your proof will be shown with your review and verified by AI.</p>
                 </div>
                 <div class="form-error" id="reviewError"></div>
@@ -1771,6 +1771,7 @@ async function submitReview(brandId) {
 
     if (!currentUser) {
         showToast(t.loginRequired);
+        if (errEl) errEl.textContent = "Please sign in to post a review.";
         openModal("signin");
         return;
     }
@@ -1802,11 +1803,14 @@ async function submitReview(brandId) {
     try {
         let proofUrl = "";
         if (proofFile) {
-            const compressed = await compressProofImage(proofFile);
-            const filePath = `${currentUser.id}/${brandId}_${Date.now()}.jpg`;
+            const isImage = proofFile.type.startsWith("image/");
+            const uploadData = isImage ? await compressProofImage(proofFile) : proofFile;
+            const ext = isImage ? "jpg" : (proofFile.name.includes(".") ? proofFile.name.split(".").pop() : "bin");
+            const contentType = isImage ? "image/jpeg" : (proofFile.type || "application/octet-stream");
+            const filePath = `${currentUser.id}/${brandId}_${Date.now()}.${ext}`;
             const { error: uploadErr } = await supabase.storage
                 .from("review-proofs")
-                .upload(filePath, compressed, { contentType: "image/jpeg", upsert: false });
+                .upload(filePath, uploadData, { contentType, upsert: false });
             if (uploadErr) {
                 if (errEl) errEl.textContent = "Proof upload failed: " + uploadErr.message;
                 return;
