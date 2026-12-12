@@ -119,7 +119,8 @@ const UI_TEXT = {
             "Games": "Games",
             "Everyday Life": "Everyday Life",
             "Books": "Books",
-            "Technology": "Technology"
+            "Technology": "Technology",
+            "Food": "Food"
         }
     },
     fr: {
@@ -188,7 +189,8 @@ const UI_TEXT = {
             "Games": "Jeux",
             "Everyday Life": "Vie quotidienne",
             "Books": "Livres",
-            "Technology": "Technologie"
+            "Technology": "Technologie",
+            "Food": "Alimentation"
         }
     },
     ar: {
@@ -257,7 +259,8 @@ const UI_TEXT = {
             "Games": "ألعاب",
             "Everyday Life": "الحياة اليومية",
             "Books": "كتب",
-            "Technology": "تكنولوجيا"
+            "Technology": "تكنولوجيا",
+            "Food": "الطعام"
         }
     },
     es: {
@@ -326,7 +329,8 @@ const UI_TEXT = {
             "Games": "Juegos",
             "Everyday Life": "Vida cotidiana",
             "Books": "Libros",
-            "Technology": "Tecnología"
+            "Technology": "Tecnología",
+            "Food": "Comida"
         }
     },
     de: {
@@ -395,7 +399,8 @@ const UI_TEXT = {
             "Games": "Spiele",
             "Everyday Life": "Alltag",
             "Books": "Bücher",
-            "Technology": "Technologie"
+            "Technology": "Technologie",
+            "Food": "Essen"
         }
     },
     it: {
@@ -464,7 +469,8 @@ const UI_TEXT = {
             "Games": "Giochi",
             "Everyday Life": "Vita quotidiana",
             "Books": "Libri",
-            "Technology": "Tecnologia"
+            "Technology": "Tecnologia",
+            "Food": "Cibo"
         }
     },
     pt: {
@@ -533,7 +539,8 @@ const UI_TEXT = {
             "Games": "Jogos",
             "Everyday Life": "Dia a dia",
             "Books": "Livros",
-            "Technology": "Tecnologia"
+            "Technology": "Tecnologia",
+            "Food": "Alimentação"
         }
     }
 };
@@ -617,6 +624,23 @@ let currentUser = null;
 let currentProfile = null;
 let isSignupMode = true;
 let activeCategory = "All";
+let activeSubcategory = "All";
+
+const BRAND_SUBCATEGORIES = {
+    "McDonald's": "Restaurant",
+    "Burger King": "Restaurant",
+    "Wendy's": "Restaurant",
+    "Dave's Hot Chicken": "Restaurant",
+    "Taco Bell": "Restaurant",
+    "Pepsi": "Beverages",
+    "Coca-Cola": "Beverages",
+    "Nespresso": "Beverages",
+    "Haribo": "Snacks & Sweets",
+    "Nutella": "Snacks & Sweets",
+    "Ferrero": "Snacks & Sweets",
+    "McCain": "Frozen & Groceries",
+    "Nestlé": "Frozen & Groceries"
+};
 let currentSort = "verified-desc";
 let searchQuery = "";
 let currentLang = "en";
@@ -659,9 +683,9 @@ const DEFAULT_BRANDS = [
     { id: 28, name: "Teenage Engineering", logo: "TE", category: "Technology", description: "Swedish design studio building compact synthesizers, audio gear, and electronics.", url: "https://teenage.engineering", banner: "", visits: 0, listed_date: "2025-11", tier: "pro" },
     { id: 29, name: "Nothing", logo: "NO", category: "Technology", description: "Consumer technology company creating transparent-design smartphones and audio.", url: "https://nothing.tech", banner: "", visits: 0, listed_date: "2025-12", tier: "classic" },
     { id: 30, name: "Keychron", logo: "KC", category: "Technology", description: "Customizable wireless mechanical keyboards designed for creators and developers.", url: "https://www.keychron.com", banner: "", visits: 0, listed_date: "2026-01", tier: "classic" },
-    { id: 23, name: "Hay", logo: "HY", category: "Everyday Life", description: "Contemporary Danish furniture, lighting, and everyday home accessories.", url: "https://www.hay.com", banner: "", visits: 0, listed_date: "2025-06", tier: "classic" }, { id: 31, name: "Rockstar Games", logo: "R★", category: "Games", description: "Video game publisher known for Grand Theft Auto and Red Dead Redemption.", url: "https://www.rockstargames.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 32, name: "Team Cherry", logo: "TC", category: "Games", description: "Independent Australian game studio behind Hollow Knight and Silksong.", url: "https://www.teamcherry.com.au", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 33, name: "Jako", logo: "J", category: "Sports", description: "German sportswear and team equipment manufacturer.", url: "https://www.jako.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 34, name: "Bosch", logo: "B", category: "Technology", description: "German engineering, home appliances, and power tools company.", url: "https://www.bosch.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 35, name: "IKEA", logo: "IK", category: "Everyday Life", description: "Swedish-founded multinational furniture and home accessories retailer.", url: "https://www.ikea.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 36, name: "Marjane", logo: "M", category: "Everyday Life", description: "Leading Moroccan hypermarket and retail group.", url: "https://www.marjane.ma", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 37, name: "Nutella", logo: "N", category: "Everyday Life", description: "Iconic hazelnut cocoa spread brand.", url: "https://www.nutella.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 38, name: "Ferrero", logo: "F", category: "Everyday Life", description: "Italian multinational confectionery company behind Nutella and Ferrero Rocher.", url: "https://www.ferrero.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 39, name: "Nestlé", logo: "NE", category: "Everyday Life", description: "Swiss multinational food and beverage conglomerate.", url: "https://www.nestle.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 40, name: "Nespresso", logo: "NP", category: "Everyday Life", description: "Coffee machines and portioned espresso capsules brand.", url: "https://www.nespresso.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 41, name: "Take-Two Interactive", logo: "T2", category: "Games", description: "American video game holding company owning Rockstar Games and 2K.", url: "https://www.take2games.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 42, name: "Sony", logo: "S", category: "Technology", description: "Japanese multinational technology and entertainment conglomerate.", url: "https://www.sony.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 43, name: "Amer Sports", logo: "AS", category: "Sports", description: "Global sporting goods group owning Salomon and Arc'teryx.", url: "https://www.amersports.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 44, name: "H&M Group", logo: "HM", category: "Fashion", description: "Swedish multinational fashion group owning COS and H&M.", url: "https://hmgroup.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" },
+    { id: 23, name: "Hay", logo: "HY", category: "Everyday Life", description: "Contemporary Danish furniture, lighting, and everyday home accessories.", url: "https://www.hay.com", banner: "", visits: 0, listed_date: "2025-06", tier: "classic" }, { id: 31, name: "Rockstar Games", logo: "R★", category: "Games", description: "Video game publisher known for Grand Theft Auto and Red Dead Redemption.", url: "https://www.rockstargames.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 32, name: "Team Cherry", logo: "TC", category: "Games", description: "Independent Australian game studio behind Hollow Knight and Silksong.", url: "https://www.teamcherry.com.au", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 33, name: "Jako", logo: "J", category: "Sports", description: "German sportswear and team equipment manufacturer.", url: "https://www.jako.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 34, name: "Bosch", logo: "B", category: "Technology", description: "German engineering, home appliances, and power tools company.", url: "https://www.bosch.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 35, name: "IKEA", logo: "IK", category: "Everyday Life", description: "Swedish-founded multinational furniture and home accessories retailer.", url: "https://www.ikea.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 36, name: "Marjane", logo: "M", category: "Everyday Life", description: "Leading Moroccan hypermarket and retail group.", url: "https://www.marjane.ma", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 37, name: "Nutella", logo: "N", category: "Food", description: "Iconic hazelnut cocoa spread brand.", url: "https://www.nutella.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 38, name: "Ferrero", logo: "F", category: "Food", description: "Italian multinational confectionery company behind Nutella and Ferrero Rocher.", url: "https://www.ferrero.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 39, name: "Nestlé", logo: "NE", category: "Food", description: "Swiss multinational food and beverage conglomerate.", url: "https://www.nestle.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 40, name: "Nespresso", logo: "NP", category: "Food", description: "Coffee machines and portioned espresso capsules brand.", url: "https://www.nespresso.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 41, name: "Take-Two Interactive", logo: "T2", category: "Games", description: "American video game holding company owning Rockstar Games and 2K.", url: "https://www.take2games.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 42, name: "Sony", logo: "S", category: "Technology", description: "Japanese multinational technology and entertainment conglomerate.", url: "https://www.sony.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 43, name: "Amer Sports", logo: "AS", category: "Sports", description: "Global sporting goods group owning Salomon and Arc'teryx.", url: "https://www.amersports.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 44, name: "H&M Group", logo: "HM", category: "Fashion", description: "Swedish multinational fashion group owning COS and H&M.", url: "https://hmgroup.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 45, name: "McDonald's", logo: "M", category: "Food", description: "Global fast-food restaurant chain famous for burgers and fries.", url: "https://www.mcdonalds.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 46, name: "Burger King", logo: "BK", category: "Food", description: "International fast-food burger chain known for the Whopper.", url: "https://www.burgerking.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 47, name: "Wendy's", logo: "W", category: "Food", description: "American fast-food restaurant chain known for square beef burgers.", url: "https://www.wendys.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 48, name: "Dave's Hot Chicken", logo: "DHC", category: "Food", description: "Nashville-style hot chicken tenders and sliders restaurant chain.", url: "https://www.daveshotchicken.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 49, name: "Taco Bell", logo: "TB", category: "Food", description: "American-based Mexican-inspired fast-food restaurant chain.", url: "https://www.tacobell.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 50, name: "Pepsi", logo: "P", category: "Food", description: "Iconic carbonated cola soft drink brand by PepsiCo.", url: "https://www.pepsi.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 51, name: "Coca-Cola", logo: "CC", category: "Food", description: "World-famous carbonated soft drink brand.", url: "https://www.coca-cola.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 52, name: "Haribo", logo: "H", category: "Food", description: "German confectionery company famous for Goldbears gummy candy.", url: "https://www.haribo.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" }, { id: 53, name: "McCain", logo: "MC", category: "Food", description: "Canadian multinational frozen food and potato products brand.", url: "https://www.mccain.com", banner: "", visits: 0, listed_date: "2026-12-12", tier: "classic" },
 ];
-let brands = [...DEFAULT_BRANDS]; const AVAILABILITY_COUNTRY_NAMES = { ...Object.fromEntries(COUNTRY_LANGUAGES.map(c => [c.code, c.name])), jp: "Japan" }; const BRAND_AVAILABILITY = { "Nike": "worldwide", "Adidas": "worldwide", "A.P.C.": ["fr", "be", "ch", "gb", "de", "it", "es", "us", "ca", "jp", "au"], "Nintendo": "worldwide", "Muji": "worldwide", "Penguin Books": "worldwide", "COS": ["fr", "be", "ch", "gb", "de", "at", "it", "es", "pt", "us", "ca", "au", "jp"], "Arc'teryx": ["ca", "us", "gb", "fr", "de", "ch", "at", "jp", "au"], "Framework": ["us", "ca", "gb", "fr", "de", "at", "be", "it", "es", "au"], "Aesop": ["au", "us", "ca", "gb", "fr", "be", "ch", "de", "at", "it", "es", "jp", "br"], "Patagonia": "worldwide", "Salomon": "worldwide", "New Balance": "worldwide", "Acne Studios": ["fr", "gb", "de", "it", "es", "be", "ch", "us", "ca", "jp", "au"], "Uniqlo": "worldwide", "Carhartt WIP": ["fr", "be", "ch", "de", "at", "gb", "it", "es", "pt", "us", "ca", "jp", "au"], "Studio Nicholson": ["gb", "fr", "de", "it", "es", "us", "jp"], "PlayStation": "worldwide", "Valve": "worldwide", "Analogue": "worldwide", "Playdate": "worldwide", "Diptyque": ["fr", "be", "ch", "gb", "de", "it", "es", "us", "ca", "jp", "au", "sa"], "Hay": ["fr", "be", "ch", "de", "at", "gb", "it", "es", "us", "ca", "jp", "au"], "Snow Peak": ["jp", "us", "gb", "fr", "de", "au"], "Taschen": "worldwide", "Phaidon": "worldwide", "New Directions": ["us", "ca", "gb", "au"], "Teenage Engineering": "worldwide", "Nothing": ["gb", "fr", "de", "at", "it", "es", "pt", "be", "ch", "us", "ca", "jp", "au", "sa", "ma"], "Keychron": "worldwide", "Rockstar Games": "worldwide", "Team Cherry": "worldwide", "Jako": ["de", "fr", "be", "ch", "at", "es", "it", "gb"], "Bosch": "worldwide", "IKEA": "worldwide", "Marjane": ["ma"], "Nutella": "worldwide", "Ferrero": "worldwide", "Nestlé": "worldwide", "Nespresso": "worldwide", "Take-Two Interactive": "worldwide", "Sony": "worldwide", "Amer Sports": "worldwide", "H&M Group": "worldwide" }; function renderAvailability(brand, detailed = false) { const avail = BRAND_AVAILABILITY[brand?.name] || "worldwide"; const worldwideLabel = currentLang === "fr" ? "Tous les pays" : "Worldwide"; if (avail === "worldwide") { return `<div class="availability-badge" title="${escapeHtml(worldwideLabel)}"><svg class="availability-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>${escapeHtml(worldwideLabel)}</span></div>`; } const codes = Array.isArray(avail) ? avail.filter(c => FLAGS[c]) : []; if (!codes.length) return ""; if (detailed) { const itemsHtml = codes.map(code => { const name = AVAILABILITY_COUNTRY_NAMES[code] || code.toUpperCase(); return `<span class="availability-country-item" title="${escapeHtml(name)}">${FLAGS[code]}<span>${escapeHtml(name)}</span></span>`; }).join(""); return `<div class="availability-badge"><div class="availability-flags">${itemsHtml}</div></div>`; } const maxCompact = 4; const visible = codes.slice(0, maxCompact); const extra = codes.length - visible.length; const flagsHtml = visible.map(code => { const name = AVAILABILITY_COUNTRY_NAMES[code] || code.toUpperCase(); return `<span class="availability-flag-wrap" title="${escapeHtml(name)}">${FLAGS[code]}</span>`; }).join(""); const moreHtml = extra > 0 ? `<span class="availability-more">+${extra}</span>` : ""; return `<div class="availability-badge"><div class="availability-flags">${flagsHtml}${moreHtml}</div></div>`; }
+let brands = [...DEFAULT_BRANDS]; const AVAILABILITY_COUNTRY_NAMES = { ...Object.fromEntries(COUNTRY_LANGUAGES.map(c => [c.code, c.name])), jp: "Japan" }; const BRAND_AVAILABILITY = { "Nike": "worldwide", "Adidas": "worldwide", "A.P.C.": ["fr", "be", "ch", "gb", "de", "it", "es", "us", "ca", "jp", "au"], "Nintendo": "worldwide", "Muji": "worldwide", "Penguin Books": "worldwide", "COS": ["fr", "be", "ch", "gb", "de", "at", "it", "es", "pt", "us", "ca", "au", "jp"], "Arc'teryx": ["ca", "us", "gb", "fr", "de", "ch", "at", "jp", "au"], "Framework": ["us", "ca", "gb", "fr", "de", "at", "be", "it", "es", "au"], "Aesop": ["au", "us", "ca", "gb", "fr", "be", "ch", "de", "at", "it", "es", "jp", "br"], "Patagonia": "worldwide", "Salomon": "worldwide", "New Balance": "worldwide", "Acne Studios": ["fr", "gb", "de", "it", "es", "be", "ch", "us", "ca", "jp", "au"], "Uniqlo": "worldwide", "Carhartt WIP": ["fr", "be", "ch", "de", "at", "gb", "it", "es", "pt", "us", "ca", "jp", "au"], "Studio Nicholson": ["gb", "fr", "de", "it", "es", "us", "jp"], "PlayStation": "worldwide", "Valve": "worldwide", "Analogue": "worldwide", "Playdate": "worldwide", "Diptyque": ["fr", "be", "ch", "gb", "de", "it", "es", "us", "ca", "jp", "au", "sa"], "Hay": ["fr", "be", "ch", "de", "at", "gb", "it", "es", "us", "ca", "jp", "au"], "Snow Peak": ["jp", "us", "gb", "fr", "de", "au"], "Taschen": "worldwide", "Phaidon": "worldwide", "New Directions": ["us", "ca", "gb", "au"], "Teenage Engineering": "worldwide", "Nothing": ["gb", "fr", "de", "at", "it", "es", "pt", "be", "ch", "us", "ca", "jp", "au", "sa", "ma"], "Keychron": "worldwide", "Rockstar Games": "worldwide", "Team Cherry": "worldwide", "Jako": ["de", "fr", "be", "ch", "at", "es", "it", "gb"], "Bosch": "worldwide", "IKEA": "worldwide", "Marjane": ["ma"], "Nutella": "worldwide", "Ferrero": "worldwide", "Nestlé": "worldwide", "Nespresso": "worldwide", "Take-Two Interactive": "worldwide", "Sony": "worldwide", "Amer Sports": "worldwide", "H&M Group": "worldwide", "McDonald's": "worldwide", "Burger King": "worldwide", "Pepsi": "worldwide", "Coca-Cola": "worldwide", "Haribo": "worldwide", "McCain": "worldwide", "Wendy's": ["us", "ca", "gb", "jp", "au", "nz", "mx", "br"], "Dave's Hot Chicken": ["us", "ca", "gb", "ae", "sa"], "Taco Bell": ["us", "ca", "gb", "es", "au", "jp", "in", "br", "mx"] }; function renderAvailability(brand, detailed = false) { const avail = BRAND_AVAILABILITY[brand?.name] || "worldwide"; const worldwideLabel = currentLang === "fr" ? "Tous les pays" : "Worldwide"; if (avail === "worldwide") { return `<div class="availability-badge" title="${escapeHtml(worldwideLabel)}"><svg class="availability-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>${escapeHtml(worldwideLabel)}</span></div>`; } const codes = Array.isArray(avail) ? avail.filter(c => FLAGS[c]) : []; if (!codes.length) return ""; if (detailed) { const itemsHtml = codes.map(code => { const name = AVAILABILITY_COUNTRY_NAMES[code] || code.toUpperCase(); return `<span class="availability-country-item" title="${escapeHtml(name)}">${FLAGS[code]}<span>${escapeHtml(name)}</span></span>`; }).join(""); return `<div class="availability-badge"><div class="availability-flags">${itemsHtml}</div></div>`; } const maxCompact = 4; const visible = codes.slice(0, maxCompact); const extra = codes.length - visible.length; const flagsHtml = visible.map(code => { const name = AVAILABILITY_COUNTRY_NAMES[code] || code.toUpperCase(); return `<span class="availability-flag-wrap" title="${escapeHtml(name)}">${FLAGS[code]}</span>`; }).join(""); const moreHtml = extra > 0 ? `<span class="availability-more">+${extra}</span>` : ""; return `<div class="availability-badge"><div class="availability-flags">${flagsHtml}${moreHtml}</div></div>`; }
 
 const TIER_MAPPINGS = {
     "Nike": "premium",
@@ -711,7 +735,7 @@ function generateBrandBannerSvg(brand) {
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
-const BRAND_BANNER_URLS = {"Patagonia":"https://upload.wikimedia.org/wikipedia/commons/2/2a/Patagonia_%28Unternehmen%29_logo.svg","Salomon":"https://upload.wikimedia.org/wikipedia/commons/9/9b/Salomon_logo_2022.svg","New Balance":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/New_Balance_logo.svg/330px-New_Balance_logo.svg.png","Acne Studios":"https://upload.wikimedia.org/wikipedia/commons/d/d4/Acne_Studios_Logo.svg","Uniqlo":"https://upload.wikimedia.org/wikipedia/commons/9/92/UNIQLO_logo.svg","Carhartt WIP":"https://upload.wikimedia.org/wikipedia/commons/c/ca/Carhartt_%28logo%29.svg","Studio Nicholson":"https://iconlogovector.com/uploads/images/2025/03/sm-67ccea39696b2-Studio-Nicholson.webp","PlayStation":"https://upload.wikimedia.org/wikipedia/commons/4/4e/Playstation_logo_colour.svg","Valve":"https://upload.wikimedia.org/wikipedia/commons/a/ab/Valve_logo.svg","Analogue":"https://upload.wikimedia.org/wikipedia/commons/3/3f/Analogue_2017_Logo.svg","Playdate":"https://upload.wikimedia.org/wikipedia/commons/8/89/Playdate_Logo.svg","Diptyque":"https://images.seeklogo.com/logo-png/32/1/diptyque-logo-png_seeklogo-320785.png","Hay":"https://media.architonic.com/m-on/3100737/logo/hay_logo_15eea267.png","Snow Peak":"https://upload.wikimedia.org/wikipedia/commons/1/14/Snow_Peak_logo.svg","Taschen":"https://upload.wikimedia.org/wikipedia/commons/8/89/Taschen_Logo.svg","Phaidon":"https://upload.wikimedia.org/wikipedia/commons/7/71/Phaidon_Press_logo.jpg","New Directions":"https://ndpublishing.myshopify.com/cdn/shop/files/logo-ndbooks-large.png?v=1770753393&width=600","Teenage Engineering":"https://upload.wikimedia.org/wikipedia/en/9/99/Teenage_Engineering_logo.png","Nothing":"https://upload.wikimedia.org/wikipedia/commons/3/30/Nothing.svg","Keychron":"https://upload.wikimedia.org/wikipedia/commons/6/69/Keychron_logo.svg","Rockstar Games":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Rockstar_Games_Logo.svg/960px-Rockstar_Games_Logo.svg.png","Team Cherry":"https://upload.wikimedia.org/wikipedia/commons/0/0e/Team_Cherry_Logo.png","Jako":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Jako_logo.svg/960px-Jako_logo.svg.png","Bosch":"https://upload.wikimedia.org/wikipedia/commons/c/c3/Bosch_logo.png","IKEA":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Ikea_logo.svg/330px-Ikea_logo.svg.png","Marjane":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Marjane_Holding_Logo.svg/1280px-Marjane_Holding_Logo.svg.png","Nutella":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Nutella_logo.svg/500px-Nutella_logo.svg.png","Ferrero":"https://upload.wikimedia.org/wikipedia/en/thumb/b/b9/Ferrero_logo.svg/500px-Ferrero_logo.svg.png","Nestlé":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Nestl%C3%A9_textlogo.svg/330px-Nestl%C3%A9_textlogo.svg.png","Nespresso":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Nespresso_logo_%28monogram_%2B_wordmark%29.svg/960px-Nespresso_logo_%28monogram_%2B_wordmark%29.svg.png","Take-Two Interactive":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Take-Two_Interactive_Logo.svg/500px-Take-Two_Interactive_Logo.svg.png","Sony":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_logo.svg/3840px-Sony_logo.svg.png","Amer Sports":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Amer_Sports_Logo.svg/500px-Amer_Sports_Logo.svg.png","H&M Group":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/H%26M-Logo.svg/2000px-H%26M-Logo.svg.png"}; const BRAND_PARENTS = { "Nutella": "Ferrero", "Nespresso": "Nestlé", "Rockstar Games": "Take-Two Interactive", "PlayStation": "Sony", "Arc'teryx": "Amer Sports", "Salomon": "Amer Sports", "COS": "H&M Group" }; function getParentBrand(brand) { const parentName = brand?.name ? BRAND_PARENTS[brand.name] : null; return parentName ? brands.find(b => b.name === parentName) || null : null; } function getChildBrands(brand) { return brand?.name ? brands.filter(b => BRAND_PARENTS[b.name] === brand.name) : []; } function getBannerSrc(brand) { const bannerKey = brand?.name ? Object.keys(BRAND_BANNER_URLS).find(k => k.toLowerCase() === brand.name.trim().toLowerCase()) : null; if (bannerKey) return BRAND_BANNER_URLS[bannerKey];
+const BRAND_BANNER_URLS = {"Patagonia":"https://upload.wikimedia.org/wikipedia/commons/2/2a/Patagonia_%28Unternehmen%29_logo.svg","Salomon":"https://upload.wikimedia.org/wikipedia/commons/9/9b/Salomon_logo_2022.svg","New Balance":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/New_Balance_logo.svg/330px-New_Balance_logo.svg.png","Acne Studios":"https://upload.wikimedia.org/wikipedia/commons/d/d4/Acne_Studios_Logo.svg","Uniqlo":"https://upload.wikimedia.org/wikipedia/commons/9/92/UNIQLO_logo.svg","Carhartt WIP":"https://upload.wikimedia.org/wikipedia/commons/c/ca/Carhartt_%28logo%29.svg","Studio Nicholson":"https://iconlogovector.com/uploads/images/2025/03/sm-67ccea39696b2-Studio-Nicholson.webp","PlayStation":"https://upload.wikimedia.org/wikipedia/commons/4/4e/Playstation_logo_colour.svg","Valve":"https://upload.wikimedia.org/wikipedia/commons/a/ab/Valve_logo.svg","Analogue":"https://upload.wikimedia.org/wikipedia/commons/3/3f/Analogue_2017_Logo.svg","Playdate":"https://upload.wikimedia.org/wikipedia/commons/8/89/Playdate_Logo.svg","Diptyque":"https://images.seeklogo.com/logo-png/32/1/diptyque-logo-png_seeklogo-320785.png","Hay":"https://media.architonic.com/m-on/3100737/logo/hay_logo_15eea267.png","Snow Peak":"https://upload.wikimedia.org/wikipedia/commons/1/14/Snow_Peak_logo.svg","Taschen":"https://upload.wikimedia.org/wikipedia/commons/8/89/Taschen_Logo.svg","Phaidon":"https://upload.wikimedia.org/wikipedia/commons/7/71/Phaidon_Press_logo.jpg","New Directions":"https://ndpublishing.myshopify.com/cdn/shop/files/logo-ndbooks-large.png?v=1770753393&width=600","Teenage Engineering":"https://upload.wikimedia.org/wikipedia/en/9/99/Teenage_Engineering_logo.png","Nothing":"https://upload.wikimedia.org/wikipedia/commons/3/30/Nothing.svg","Keychron":"https://upload.wikimedia.org/wikipedia/commons/6/69/Keychron_logo.svg","Rockstar Games":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Rockstar_Games_Logo.svg/960px-Rockstar_Games_Logo.svg.png","Team Cherry":"https://upload.wikimedia.org/wikipedia/commons/0/0e/Team_Cherry_Logo.png","Jako":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Jako_logo.svg/960px-Jako_logo.svg.png","Bosch":"https://upload.wikimedia.org/wikipedia/commons/c/c3/Bosch_logo.png","IKEA":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Ikea_logo.svg/330px-Ikea_logo.svg.png","Marjane":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Marjane_Holding_Logo.svg/1280px-Marjane_Holding_Logo.svg.png","Nutella":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Nutella_logo.svg/500px-Nutella_logo.svg.png","Ferrero":"https://upload.wikimedia.org/wikipedia/en/thumb/b/b9/Ferrero_logo.svg/500px-Ferrero_logo.svg.png","Nestlé":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Nestl%C3%A9_textlogo.svg/330px-Nestl%C3%A9_textlogo.svg.png","Nespresso":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Nespresso_logo_%28monogram_%2B_wordmark%29.svg/960px-Nespresso_logo_%28monogram_%2B_wordmark%29.svg.png","Take-Two Interactive":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Take-Two_Interactive_Logo.svg/500px-Take-Two_Interactive_Logo.svg.png","Sony":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_logo.svg/3840px-Sony_logo.svg.png","Amer Sports":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Amer_Sports_Logo.svg/500px-Amer_Sports_Logo.svg.png","H&M Group":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/H%26M-Logo.svg/2000px-H%26M-Logo.svg.png","McDonald's":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/330px-McDonald%27s_Golden_Arches.svg.png","Burger King":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Burger_King_2020.svg/960px-Burger_King_2020.svg.png","Wendy's":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Wendy%27s_logo_2012.svg/960px-Wendy%27s_logo_2012.svg.png","Dave's Hot Chicken":"https://1000logos.net/wp-content/uploads/2025/08/Daves-Hot-Chicken-Logo.png","Taco Bell":"https://1000logos.net/wp-content/uploads/2017/06/Taco-Bell-Logo.png","Pepsi":"https://upload.wikimedia.org/wikipedia/commons/4/4f/Pepsi_logo_2023.png","Coca-Cola":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/960px-Coca-Cola_logo.svg.png","Haribo":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/HARIBO_Logo.svg/960px-HARIBO_Logo.svg.png","McCain":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/McCain-Logo.svg/960px-McCain-Logo.svg.png"}; const BRAND_PARENTS = { "Nutella": "Ferrero", "Nespresso": "Nestlé", "Rockstar Games": "Take-Two Interactive", "PlayStation": "Sony", "Arc'teryx": "Amer Sports", "Salomon": "Amer Sports", "COS": "H&M Group" }; function getParentBrand(brand) { const parentName = brand?.name ? BRAND_PARENTS[brand.name] : null; return parentName ? brands.find(b => b.name === parentName) || null : null; } function getChildBrands(brand) { return brand?.name ? brands.filter(b => BRAND_PARENTS[b.name] === brand.name) : []; } function getBannerSrc(brand) { const bannerKey = brand?.name ? Object.keys(BRAND_BANNER_URLS).find(k => k.toLowerCase() === brand.name.trim().toLowerCase()) : null; if (bannerKey) return BRAND_BANNER_URLS[bannerKey];
     const defaultMatch = DEFAULT_BRANDS.find(d => d.name === brand.name || d.id === brand.id);
     if (!brand.banner || brand.banner.includes("wikimedia.org")) {
         if (defaultMatch?.banner) return defaultMatch.banner;
@@ -1760,7 +1784,8 @@ function updateCategoryCounts() {
         "Games": 0,
         "Everyday Life": 0,
         "Books": 0,
-        "Technology": 0
+        "Technology": 0,
+        "Food": 0
     };
 
     brands.forEach(b => {
@@ -1783,8 +1808,12 @@ function renderCatalog() {
 
     updateCategoryCounts();
 
+    const foodSubEl = document.getElementById("foodSubcategories");
+    if (foodSubEl) foodSubEl.classList.toggle("hidden", activeCategory !== "Food");
+
     let filtered = brands.filter(b => {
         const matchesCat = activeCategory === "All" || b.category === activeCategory;
+        const matchesSub = activeCategory !== "Food" || activeSubcategory === "All" || BRAND_SUBCATEGORIES[b.name] === activeSubcategory;
         const q = searchQuery.trim().toLowerCase();
         const desc = getBrandDescription(b).toLowerCase();
         const matchesSearch = !q ||
@@ -1792,7 +1821,7 @@ function renderCatalog() {
             (b.category || "").toLowerCase().includes(q) ||
             desc.includes(q);
         const matchesNew = currentSort !== "new" || isNewBrand(b.listed_date);
-        return matchesCat && matchesSearch && matchesNew;
+        return matchesCat && matchesSub && matchesSearch && matchesNew;
     });
 
     const statsMap = new Map();
@@ -1916,7 +1945,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.querySelectorAll(".category-item").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
             activeCategory = btn.getAttribute("data-category") || "All";
+            activeSubcategory = "All";
+            document.querySelectorAll("#foodSubcategories .subcategory-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-subcategory") === "All"));
             applyTranslations();
+            toggleMobileSidebar(false);
+        });
+    });
+
+    document.querySelectorAll(".subcategory-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".subcategory-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeSubcategory = btn.getAttribute("data-subcategory") || "All";
+            renderCatalog();
             toggleMobileSidebar(false);
         });
     });
