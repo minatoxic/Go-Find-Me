@@ -1502,23 +1502,29 @@ async function handleAvatarChange(event) {
 window.handleAvatarChange = handleAvatarChange;
 
 async function openBrandDetail(brandId) {
-    const brand = brands.find(b => b.id === brandId);
+    const brand = brands.find(b => Number(b.id) === Number(brandId));
     if (!brand) return;
 
-    activeDetailBrandId = brandId;
+    activeDetailBrandId = brand.id;
     activeReviewFilter = "all";
     activeReviewSort = "recent";
 
     const nextVisits = (brand.visits || 0) + 1;
     brand.visits = nextVisits;
-    renderCatalog();
-
-    await supabase.from("brands").update({ visits: nextVisits }).eq("id", brandId);
 
     const page = document.getElementById("brandDetailPage");
     if (page) {
-        renderBrandDetail(brandId);
+        renderBrandDetail(brand.id);
         page.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderCatalog();
+
+    try {
+        await supabase.from("brands").update({ visits: nextVisits }).eq("id", brand.id);
+    } catch (err) {
+        console.warn("Could not persist brand visit:", err);
     }
 }
 window.openBrandDetail = openBrandDetail;
