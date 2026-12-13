@@ -1750,6 +1750,7 @@ function renderBrandDetail(brandId) {
         ? brandReviews.map(rev => {
             const myVote = userVotes[rev.id] || null;
             const dateStr = rev.created_at ? new Date(rev.created_at).toLocaleDateString() : "";
+const isOwnReview = Boolean(currentUser && rev.user_id && String(rev.user_id) === String(currentUser.id));
             return `
                 <div class="review-card">
                     <div class="review-header">
@@ -1774,6 +1775,7 @@ function renderBrandDetail(brandId) {
                                 ▼ <span>${rev.downvotes || 0}</span>
                             </button>
                         </div>
+${isOwnReview ? `<button type="button" class="delete-review-btn" onclick="deleteReview('${rev.id}', ${brand.id})">Delete</button>` : ""}
                     </div>
                 </div>
             `;
@@ -2060,7 +2062,22 @@ async function voteReview(reviewId, voteType) {
     }
 }
 window.voteReview = voteReview;
+window.deleteReview = deleteReview;
 window.requestUserLocation = requestUserLocation;
+
+async function deleteReview(reviewId, brandId) {
+if (!currentUser) return;
+if (!confirm("Delete your review?")) return;
+const { error } = await supabase.from("reviews").delete().eq("id", reviewId).eq("user_id", currentUser.id);
+if (error) {
+showToast(error.message || "Could not delete review.");
+return;
+}
+reviews = reviews.filter(r => String(r.id) !== String(reviewId));
+renderCatalog();
+renderBrandDetail(brandId);
+showToast("Review deleted.");
+}
 
 function updateCategoryCounts() {
     const counts = {
