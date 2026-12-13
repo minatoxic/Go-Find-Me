@@ -662,6 +662,262 @@ const BRAND_SUBCATEGORIES = {
     "Brawl Stars": "Mobile Games"
 };
 let currentSort = "verified-desc";
+let userCoords = null;
+let geoError = null;
+
+const BRAND_LOCATIONS = {
+    "McDonald's": [
+        { city: "El Jadida", country: "Morocco", lat: 33.2316, lng: -8.5007 },
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Tangier", country: "Morocco", lat: 35.7595, lng: -5.8340 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Burger King": [
+        { city: "El Jadida", country: "Morocco", lat: 33.2316, lng: -8.5007 },
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Tangier", country: "Morocco", lat: 35.7595, lng: -5.8340 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 }
+    ],
+    "KFC": [
+        { city: "El Jadida", country: "Morocco", lat: 33.2316, lng: -8.5007 },
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Tangier", country: "Morocco", lat: 35.7595, lng: -5.8340 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Wendy's": [
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 }
+    ],
+    "Dave's Hot Chicken": [
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 }
+    ],
+    "Taco Bell": [
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Marjane": [
+        { city: "El Jadida", country: "Morocco", lat: 33.2316, lng: -8.5007 },
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Tangier", country: "Morocco", lat: 35.7595, lng: -5.8340 }
+    ],
+    "IKEA": [
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 },
+        { city: "Stockholm", country: "Sweden", lat: 59.3293, lng: 18.0686 }
+    ],
+    "Nespresso": [
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Nike": [
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Tangier", country: "Morocco", lat: 35.7595, lng: -5.8340 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Adidas": [
+        { city: "Casablanca", country: "Morocco", lat: 33.5731, lng: -7.5898 },
+        { city: "Rabat", country: "Morocco", lat: 34.0209, lng: -6.8416 },
+        { city: "Marrakech", country: "Morocco", lat: 31.6295, lng: -7.9811 },
+        { city: "Tangier", country: "Morocco", lat: 35.7595, lng: -5.8340 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Arc'teryx": [
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Patagonia": [
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Salomon": [
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "New Balance": [
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "A.P.C.": [
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "COS": [
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "Stockholm", country: "Sweden", lat: 59.3293, lng: 18.0686 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Acne Studios": [
+        { city: "Stockholm", country: "Sweden", lat: 59.3293, lng: 18.0686 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Uniqlo": [
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 }
+    ],
+    "Carhartt WIP": [
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Studio Nicholson": [
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Muji": [
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 }
+    ],
+    "Aesop": [
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 },
+        { city: "Stockholm", country: "Sweden", lat: 59.3293, lng: 18.0686 }
+    ],
+    "Diptyque": [
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "Madrid", country: "Spain", lat: 40.4168, lng: -3.7038 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Hay": [
+        { city: "Stockholm", country: "Sweden", lat: 59.3293, lng: 18.0686 },
+        { city: "Paris", country: "France", lat: 48.8566, lng: 2.3522 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 }
+    ],
+    "Snow Peak": [
+        { city: "Tokyo", country: "Japan", lat: 35.6762, lng: 139.6503 },
+        { city: "London", country: "UK", lat: 51.5074, lng: -0.1278 },
+        { city: "New York", country: "USA", lat: 40.7128, lng: -74.0060 },
+        { city: "Los Angeles", country: "USA", lat: 34.0522, lng: -118.2437 }
+    ]
+};
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getNearestLocation(brandName, coords) {
+    const locs = BRAND_LOCATIONS[brandName];
+    if (!locs || !locs.length || !coords) return null;
+    let best = null;
+    for (const loc of locs) {
+        const distanceKm = haversineKm(coords.lat, coords.lng, loc.lat, loc.lng);
+        if (!best || distanceKm < best.distanceKm) {
+            best = { ...loc, distanceKm };
+        }
+    }
+    return best;
+}
+
+function requestUserLocation() {
+    if (!navigator.geolocation) {
+        geoError = "Geolocation is not supported by your browser.";
+        showToast(geoError);
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            geoError = null;
+            renderCatalog();
+            if (activeDetailBrandId != null) renderBrandDetail(activeDetailBrandId);
+        },
+        err => {
+            geoError = err.message || "Location access denied.";
+            showToast("Location access denied or unavailable.");
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
+}
 let searchQuery = "";
 let currentLang = "en";
 let activeDetailBrandId = null;
@@ -1670,7 +1926,7 @@ function renderBrandDetail(brandId) {
             </div>
         </div>
 
-        <p class="description">${getBrandDescription(brand)}</p><div class="detail-availability">${renderAvailability(brand, true)}</div>${parentBrandHtml}${childBrandsHtml}
+        <p class="description">${getBrandDescription(brand)}</p><div class="detail-availability">${renderAvailability(brand, true)}</div>${(() => { const locs = BRAND_LOCATIONS[brand.name]; if (!locs || !locs.length) return ""; const cities = locs.map(l => l.city).join(", "); if (userCoords) { const nearest = getNearestLocation(brand.name, userCoords); const dist = nearest ? (nearest.distanceKm < 10 ? nearest.distanceKm.toFixed(1) : Math.round(nearest.distanceKm)) : ""; const mapsUrl = nearest ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brand.name + " " + nearest.city)}` : ""; return `<div class="detail-locations"><div class="detail-locations-header"><strong>Locations:</strong> ${escapeHtml(cities)}</div>${nearest ? `<div class="detail-locations-nearest"><span>📍 ~${dist} km away in ${escapeHtml(nearest.city)}</span><a class="maps-link-btn" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div>` : ""}</div>`; } return `<div class="detail-locations"><div class="detail-locations-header"><strong>Locations:</strong> ${escapeHtml(cities)}</div><button type="button" class="use-location-btn" onclick="requestUserLocation()">📍 Use my location</button></div>`; })()}${parentBrandHtml}${childBrandsHtml}
 
         <div class="brand-ratings-summary">
             <div class="summary-box">
@@ -1910,6 +2166,7 @@ async function voteReview(reviewId, voteType) {
     }
 }
 window.voteReview = voteReview;
+window.requestUserLocation = requestUserLocation;
 
 function updateCategoryCounts() {
     const counts = {
@@ -1959,7 +2216,8 @@ function renderCatalog() {
             (b.category || "").toLowerCase().includes(q) ||
             desc.includes(q);
         const matchesNew = currentSort !== "new" || isNewBrand(b.listed_date);
-        return matchesCat && matchesSub && matchesSearch && matchesNew;
+        const matchesClosest = currentSort !== "closest" || Boolean(BRAND_LOCATIONS[b.name]);
+        return matchesCat && matchesSub && matchesSearch && matchesNew && matchesClosest;
     });
 
     const statsMap = new Map();
@@ -1983,6 +2241,13 @@ function renderCatalog() {
                 return (sa.globalAvg ?? 999) - (sb.globalAvg ?? 999);
             case "trending":
                 return (b.visits || 0) - (a.visits || 0);
+            case "closest":
+                if (userCoords) {
+                    const na = getNearestLocation(a.name, userCoords);
+                    const nb = getNearestLocation(b.name, userCoords);
+                    return (na ? na.distanceKm : 999999) - (nb ? nb.distanceKm : 999999);
+                }
+                return (sb.verifiedAvg ?? sb.globalAvg ?? -1) - (sa.verifiedAvg ?? sa.globalAvg ?? -1);
             case "niche":
                 return (a.visits || 0) - (b.visits || 0);
             default:
@@ -2034,7 +2299,7 @@ function renderCatalog() {
                     ` : ""}
 
                     <div class="description-container">
-                        <p class="description">${escapeHtml(descriptionText)}</p>${popularProductHtml}${renderAvailability(brand)}
+                        <p class="description">${escapeHtml(descriptionText)}</p>${popularProductHtml}${(() => { const locs = BRAND_LOCATIONS[brand.name]; if (!locs || !locs.length) return ""; if (userCoords) { const nearest = getNearestLocation(brand.name, userCoords); if (!nearest) return ""; const dist = nearest.distanceKm < 10 ? nearest.distanceKm.toFixed(1) : Math.round(nearest.distanceKm); return `<div class="location-distance-badge">📍 ${dist} km · ${escapeHtml(nearest.city)}</div>`; } if (BRAND_SUBCATEGORIES[brand.name] === "Restaurant") { return `<div class="location-distance-badge subtle">📍 ${escapeHtml(locs.slice(0, 3).map(l => l.city).join(", "))}</div>`; } return ""; })()}${renderAvailability(brand)}
                         <div class="metrics">
                             <span>${t.visits}: ${brand.visits || 0}</span>
                             <span>${t.listed}: ${brand.listed_date || ""}</span>
@@ -2105,6 +2370,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (sortSelect) {
         sortSelect.addEventListener("change", () => {
             currentSort = sortSelect.value;
+            if (currentSort === "closest" && !userCoords) requestUserLocation();
             renderCatalog();
         });
     }
