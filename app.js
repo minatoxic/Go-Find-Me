@@ -1632,7 +1632,7 @@ function renderBrandDetail(brandId) {
                         </div>
                         <span class="score">${Number(rev.rating).toFixed(1)}/10</span>
                     </div>
-                    <p class="review-text">${escapeHtml(rev.comment || "")}</p>
+                    <p class="review-text">${escapeHtml(rev.comment || rev.text || "")}</p>
                     ${rev.proof_url ? `<div class="review-proof-preview"><a href="${escapeHtml(rev.proof_url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(rev.proof_url)}" alt="Review proof" loading="lazy"><span>View proof</span></a></div>` : ""}
                     ${rev.ai_reason ? `<div class="review-ai-note">AI check: ${escapeHtml(rev.ai_reason)}</div>` : ""}
                     <div class="review-footer">
@@ -1825,7 +1825,7 @@ async function submitReview(brandId) {
             user_id: currentUser.id,
             username,
             rating,
-            comment,
+            comment, text: comment,
             is_verified: false,
             ...(proofUrl ? { proof_url: proofUrl } : {}),
             upvotes: 0,
