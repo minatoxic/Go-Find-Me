@@ -1839,7 +1839,7 @@ async function submitReview(brandId) {
         return;
     }
 
-    if (data) {
+    if (data) { reviews.unshift(data); commentInput.value = ""; renderCatalog(); renderBrandDetail(brandId); showToast(t.reviewPosted);
         if (proofUrl) {
             try {
                 const brand = brands.find(b => Number(b.id) === Number(brandId));
@@ -1854,18 +1854,18 @@ async function submitReview(brandId) {
                 });
                 if (!fnErr && aiRes) {
                     data.is_verified = Boolean(aiRes.verified);
-                    if (aiRes.reason) data.ai_reason = aiRes.reason;
+                    if (aiRes.reason) data.ai_reason = aiRes.reason; await supabase.from("reviews").update({ is_verified: Boolean(aiRes.verified), ...(aiRes.reason ? { ai_reason: aiRes.reason } : {}) }).eq("id", data.id); renderCatalog(); renderBrandDetail(brandId);
                     showToast(aiRes.verified ? "Review verified by AI!" : "Proof not validated by AI — posted as Unverified.");
                 }
             } catch (aiErr) {
                 console.warn("AI verification unavailable:", aiErr);
             }
         }
-        reviews.unshift(data); commentInput.value = "";
+
     }
-    renderCatalog();
-    renderBrandDetail(brandId);
-    showToast(t.reviewPosted); } catch (err) { const errMsg = err?.message || "Could not save review."; if (errEl) errEl.textContent = errMsg; showToast(errMsg); return; } finally { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t.postReview; } }
+
+
+    } catch (err) { const errMsg = err?.message || "Could not save review."; if (errEl) errEl.textContent = errMsg; showToast(errMsg); return; } finally { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t.postReview; } }
 }
 window.submitReview = submitReview;
 
