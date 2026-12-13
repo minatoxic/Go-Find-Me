@@ -1893,6 +1893,13 @@ function compressProofImage(file) {
     });
 }
 
+function withTimeout(promise, ms, errorMessage) {
+    return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(errorMessage)), ms))
+    ]);
+}
+
 async function submitReview(brandId) {
     const t = UI_TEXT[currentLang] || UI_TEXT.en;
     const errEl = document.getElementById("reviewError");
@@ -1937,9 +1944,14 @@ async function submitReview(brandId) {
             const ext = isImage ? "jpg" : (proofFile.name.includes(".") ? proofFile.name.split(".").pop() : "bin");
             const contentType = isImage ? "image/jpeg" : (proofFile.type || "application/octet-stream");
             const filePath = `${currentUser.id}/${brandId}_${Date.now()}.${ext}`;
-            const { error: uploadErr } = await supabase.storage
-                .from("review-proofs")
-                .upload(filePath, uploadData, { contentType, upsert: false });
+            if (submitBtn) submitBtn.textContent = "Uploading proof...";
+            const { error: uploadErr } = await withTimeout(
+                supabase.storage
+                    .from("review-proofs")
+                    .upload(filePath, uploadData, { contentType, upsert: false }),
+                15000,
+                "Proof upload timed out. Please try again."
+            );
             if (uploadErr) {
                 const errMsg = "Proof upload failed: " + uploadErr.message; if (errEl) errEl.textContent = errMsg; showToast(errMsg);
                 return;
@@ -1947,21 +1959,26 @@ async function submitReview(brandId) {
             const { data: pub } = supabase.storage.from("review-proofs").getPublicUrl(filePath);
             proofUrl = pub?.publicUrl || "";
         }
-    const { data, error } = await supabase
-        .from("reviews")
-        .insert({
-            brand_id: brandId,
-            user_id: currentUser.id,
-            username,
-            rating,
-            comment, text: comment,
-            is_verified: false,
-            ...(proofUrl ? { proof_url: proofUrl } : {}),
-            upvotes: 0,
-            downvotes: 0
-        })
-        .select()
-        .single();
+    if (submitBtn) submitBtn.textContent = "Saving review...";
+    const { data, error } = await withTimeout(
+        supabase
+            .from("reviews")
+            .insert({
+                brand_id: brandId,
+                user_id: currentUser.id,
+                username,
+                rating,
+                comment, text: comment,
+                is_verified: false,
+                ...(proofUrl ? { proof_url: proofUrl } : {}),
+                upvotes: 0,
+                downvotes: 0
+            })
+            .select()
+            .single(),
+        12000,
+        "Saving review timed out. Please check your connection or try signing in again."
+    );
 
     if (error) {
         const errMsg = error.message; if (errEl) errEl.textContent = errMsg; showToast(errMsg);
@@ -1972,15 +1989,19 @@ async function submitReview(brandId) {
         if (proofUrl) {
             try {
                 const brand = brands.find(b => Number(b.id) === Number(brandId));
-                const { data: aiRes, error: fnErr } = await supabase.functions.invoke("verify-review-proof", {
-                    body: {
-                        reviewId: data.id,
-                        brandName: brand?.name || "",
-                        comment,
-                        rating,
-                        proofUrl
-                    }
-                });
+                const { data: aiRes, error: fnErr } = await withTimeout(
+                    supabase.functions.invoke("verify-review-proof", {
+                        body: {
+                            reviewId: data.id,
+                            brandName: brand?.name || "",
+                            comment,
+                            rating,
+                            proofUrl
+                        }
+                    }),
+                    15000,
+                    "AI verification timed out."
+                );
                 if (!fnErr && aiRes) {
                     data.is_verified = Boolean(aiRes.verified);
                     if (aiRes.reason) data.ai_reason = aiRes.reason; await supabase.from("reviews").update({ is_verified: Boolean(aiRes.verified), ...(aiRes.reason ? { ai_reason: aiRes.reason } : {}) }).eq("id", data.id); renderCatalog(); renderBrandDetail(brandId);
@@ -1994,7 +2015,7 @@ async function submitReview(brandId) {
     }
 
 
-    } catch (err) { const errMsg = err?.message || "Could not save review."; if (errEl) errEl.textContent = errMsg; showToast(errMsg); return; } finally { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t.postReview; } }
+    } catch (err) { const errMsg = err?.message || "Could not save review."; if (errEl) errEl.textContent = errMsg; showToast(errMsg); return; } finally { const currentBtn = document.querySelector(".submit-review-btn"); if (currentBtn) { currentBtn.disabled = false; currentBtn.textContent = t.postReview; } }
 }
 window.submitReview = submitReview;
 
