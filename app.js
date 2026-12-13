@@ -956,7 +956,7 @@ function getFlagSvg(code) {
 
 function getCountryName(code) {
     const found = COUNTRY_LANGUAGES.find(c => c.code === code);
-    return found ? found.name : "Morocco";
+    return found ? found.name : "Morocco"; } function getActiveUserCountryCode() { return currentProfile?.country || localStorage.getItem("gfm_detected_country") || COUNTRY_LANGUAGES.find(c => c.lang === currentLang)?.code || "ma"; } function isBrandAvailableInCountry(brandName, countryCode) { const avail = BRAND_AVAILABILITY[brandName]; if (!avail || avail === "worldwide") return true; return Array.isArray(avail) && avail.includes(countryCode); } async function detectCountryCodeFromLocation() { const fallback = COUNTRY_LANGUAGES.find(c => c.lang === currentLang)?.code || "ma"; const url = userCoords ? `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${userCoords.lat}&longitude=${userCoords.lng}&localityLanguage=en` : "https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en"; const controller = new AbortController(); const timeoutId = setTimeout(() => controller.abort(), 4000); try { const res = await fetch(url, { signal: controller.signal }); if (!res.ok) return fallback; const data = await res.json(); const code = (data.countryCode || "").toLowerCase(); if (code && COUNTRY_LANGUAGES.some(c => c.code === code)) { localStorage.setItem("gfm_detected_country", code); return code; } return fallback; } catch (err) { console.warn("Country detection failed:", err); return fallback; } finally { clearTimeout(timeoutId); }
 }
 
 function getBrandDescription(brand) {
@@ -1215,7 +1215,7 @@ async function handleAuth() {
 
     try {
         if (isSignupMode) {
-            const chosenUsername = username || email.split("@")[0] || "User";
+            const chosenUsername = username || email.split("@")[0] || "User"; const detectedCode = await detectCountryCodeFromLocation(); localStorage.setItem("gfm_pending_signup_country", detectedCode);
             const { data, error } = await supabase.auth.signUp({
                 email,
                 password,
@@ -1277,7 +1277,7 @@ window.handleAuth = handleAuth;
 async function ensureProfileExists(user, fallbackUsername = "") {
     if (!user) return { profile: null, error: null };
 
-    const defaultCountry = COUNTRY_LANGUAGES.find(c => c.lang === currentLang)?.code || "ma";
+    // defaultCountry resolved when creating profile
     const chosenUsername = (
         fallbackUsername ||
         user.user_metadata?.username ||
@@ -1301,7 +1301,7 @@ async function ensureProfileExists(user, fallbackUsername = "") {
         return { profile: existing, error: null };
     }
 
-    const payload = {
+    const defaultCountry = localStorage.getItem("gfm_pending_signup_country") || await detectCountryCodeFromLocation(); const payload = {
         id: user.id,
         username: chosenUsername,
         country: defaultCountry,
@@ -1320,7 +1320,7 @@ async function ensureProfileExists(user, fallbackUsername = "") {
         return { profile: currentProfile, error: upsertError };
     }
 
-    currentProfile = upserted || payload;
+    localStorage.removeItem("gfm_pending_signup_country"); currentProfile = upserted || payload;
     return { profile: currentProfile, error: null };
 }
 
@@ -2072,7 +2072,7 @@ function renderCatalog() {
     if (!grid) return;
 
     let promptBar = document.getElementById("locationPromptBar");
-    if (currentSort === "closest" && !userCoords) {
+    const activeCountryCode = getActiveUserCountryCode(); const activeCountryName = getCountryName(activeCountryCode); if (currentSort === "closest") {
         if (!promptBar && grid.parentNode) {
             promptBar = document.createElement("div");
             promptBar.id = "locationPromptBar";
@@ -2080,7 +2080,7 @@ function renderCatalog() {
             grid.parentNode.insertBefore(promptBar, grid);
         }
         if (promptBar) {
-            promptBar.innerHTML = `<span>Enable location to find the nearest physical stores and restaurants around you.</span><button type="button" class="use-location-btn" onclick="requestUserLocation()">📍 Enable my location</button>`;
+            promptBar.innerHTML = userCoords ? `<span>Showing nearest physical stores and restaurants in <strong>${escapeHtml(activeCountryName)}</strong>.</span>` : `<span>Showing physical stores and restaurants in <strong>${escapeHtml(activeCountryName)}</strong>. Enable location to find the nearest ones around you.</span><button type="button" class="use-location-btn" onclick="requestUserLocation()">📍 Enable my location</button>`;
         }
     } else if (promptBar) {
         promptBar.remove();
@@ -2104,7 +2104,7 @@ function renderCatalog() {
             (b.category || "").toLowerCase().includes(q) ||
             desc.includes(q);
         const matchesNew = currentSort !== "new" || isNewBrand(b.listed_date);
-        const matchesClosest = currentSort !== "closest" || Boolean(PHYSICAL_BRAND_MATCHERS[b.name]);
+        const matchesClosest = currentSort !== "closest" || (Boolean(PHYSICAL_BRAND_MATCHERS[b.name]) && isBrandAvailableInCountry(b.name, activeCountryCode));
         return matchesCat && matchesSub && matchesSearch && matchesNew && matchesClosest;
     });
 
@@ -2147,7 +2147,7 @@ function renderCatalog() {
     });
 
     if (countEl) {
-        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "brand" : "brands"}`;
+        countEl.textContent = currentSort === "closest" ? `${filtered.length} ${filtered.length === 1 ? "brand" : "brands"} (${activeCountryName})` : `${filtered.length} ${filtered.length === 1 ? "brand" : "brands"}`;
     }
 
     if (!filtered.length) {
