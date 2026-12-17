@@ -2223,7 +2223,7 @@ function renderCatalog() {
                     ${bannerSrc ? `
                         <div class="card-banner-box">
                             ${bannerSrc.startsWith("data:image/svg+xml") ? `<div style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;background:#f8fafc;padding:0 16px;"><img src="${getLogoSrc(brand)}" alt="" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.style.display='none'"><span style="font-weight:800;font-size:18px;letter-spacing:0.06em;color:#0f172a;text-transform:uppercase;">${escapeHtml(brand.name)}</span></div>` : `<img class="card-banner ${zoomClass}" src="${bannerSrc}" alt="${brand.name}" loading="lazy"
-                                onerror="this.closest('.card-banner-box').style.display='none';">`}` ${parentBrand ? `<div class="parent-brand-badge" title="Owned by ${escapeHtml(parentBrand.name)}"><img src="${getBannerSrc(parentBrand)}" alt="${escapeHtml(parentBrand.name)}" /></div>` : ""}
+                                onerror="this.closest('.card-banner-box').style.display='none';">`} ${parentBrand ? `<div class="parent-brand-badge" title="Owned by ${escapeHtml(parentBrand.name)}"><img src="${getBannerSrc(parentBrand)}" alt="${escapeHtml(parentBrand.name)}" /></div>` : ""}
                         </div>
                     ` : ""}
 
