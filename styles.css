@@ -2032,3 +2032,62 @@ padding: 10px 12px;
 [data-theme="dark"] .ratings, [data-theme="dark"] .card-footer, [data-theme="dark"] .brand-card-footer { border-top-color: #1f2937 !important; color: #94a3b8 !important; }
 [data-theme="dark"] .sidebar-footer button, [data-theme="dark"] .sidebar-footer a { color: #94a3b8 !important; }
 [data-theme="dark"] .sidebar-footer button:hover { color: #f8fafc !important; }
+
+/* === Landing Page Dark Mode Fixes & Banner Dimming === */
+[data-theme="dark"] .card-banner-box,
+[data-theme="dark"] .card-banner,
+[data-theme="dark"] .brand-banner {
+  filter: brightness(0.8) !important;
+}
+[data-theme="dark"] .card-banner-box {
+  background: #ffffff !important;
+}
+[data-theme="dark"] .landing-signin-btn {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border: 1px solid #3b82f6 !important;
+}
+[data-theme="dark"] .landing-search-form {
+  background: #111827 !important;
+  border: 1px solid #334155 !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .landing-search-input {
+  background: transparent !important;
+  border: none !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .landing-cta-btn {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+[data-theme="dark"] .landing-cta-btn:hover {
+  background: #1d4ed8 !important;
+}
+[data-theme="dark"] .landing-pill {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .landing-pill:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .landing-feature-card {
+  background: #111827 !important;
+  border: 1px solid #1f2937 !important;
+}
+[data-theme="dark"] .landing-feature-card h3 {
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .landing-feature-card p {
+  color: #94a3b8 !important;
+}
+[data-theme="dark"] .landing-footer,
+[data-theme="dark"] .landing-privacy-btn {
+  color: #94a3b8 !important;
+}
+[data-theme="dark"] .landing-privacy-btn:hover {
+  color: #f8fafc !important;
+}
