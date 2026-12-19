@@ -2009,3 +2009,26 @@ padding: 10px 12px;
 [data-theme="dark"] .brand-imdb-bar { background: #27200b !important; border-color: #854d0e !important; }
 [data-theme="dark"] .imdb-score, [data-theme="dark"] .imdb-score strong { color: #fef3c7 !important; }
 [data-theme="dark"] .imdb-link { background: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }
+/* === Dark Mode Fixes === */
+[data-theme="dark"] body { background: #090d16 !important; color: #f1f5f9 !important; }
+[data-theme="dark"] #sidebar, [data-theme="dark"] .sidebar { background: #0f1623 !important; border-right: 1px solid #1e293b !important; }
+[data-theme="dark"] .app-nav-tabs { background: #141c2b !important; border: 1px solid #1e293b !important; padding: 4px !important; border-radius: 12px !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
+[data-theme="dark"] .app-nav-tab { background: transparent !important; color: #94a3b8 !important; border: none !important; box-shadow: none !important; }
+[data-theme="dark"] .app-nav-tab:hover { background: #1e293b !important; color: #f8fafc !important; }
+[data-theme="dark"] .app-nav-tab.active { background: #2563eb !important; color: #ffffff !important; }
+[data-theme="dark"] .category-item, [data-theme="dark"] .category-btn, [data-theme="dark"] .cat-btn, [data-theme="dark"] .sidebar button.cat-item { background: transparent !important; color: #cbd5e1 !important; border: 1px solid transparent !important; }
+[data-theme="dark"] .category-item:hover, [data-theme="dark"] .category-btn:hover, [data-theme="dark"] .cat-btn:hover { background: #1e293b !important; color: #f8fafc !important; }
+[data-theme="dark"] .category-item.active, [data-theme="dark"] .category-btn.active, [data-theme="dark"] .cat-btn.active { background: #1e293b !important; border-color: #334155 !important; color: #f8fafc !important; }
+[data-theme="dark"] .category-item .cat-icon, [data-theme="dark"] .category-btn .cat-icon, [data-theme="dark"] .category-item svg, [data-theme="dark"] .category-btn svg, [data-theme="dark"] .cat-btn svg, [data-theme="dark"] .cat-icon { background: transparent !important; border-color: transparent !important; color: #94a3b8 !important; stroke: currentColor !important; }
+[data-theme="dark"] .category-item.active .cat-icon, [data-theme="dark"] .category-item.active svg, [data-theme="dark"] .category-btn.active svg, [data-theme="dark"] .cat-btn.active svg { background: transparent !important; color: #60a5fa !important; }
+[data-theme="dark"] .cat-label { color: inherit !important; }
+[data-theme="dark"] .cat-count, [data-theme="dark"] .count { background: #1e293b !important; color: #e2e8f0 !important; }
+[data-theme="dark"] .category-item.active .cat-count, [data-theme="dark"] .category-btn.active .cat-count, [data-theme="dark"] .cat-btn.active .count { background: #334155 !important; color: #ffffff !important; }
+[data-theme="dark"] .score, [data-theme="dark"] .rating-badge, [data-theme="dark"] .brand-rating, [data-theme="dark"] .card-rating, [data-theme="dark"] .score-badge, [data-theme="dark"] .card-header-right > span { background: #1e293b !important; border: 1px solid #334155 !important; color: #f8fafc !important; }
+[data-theme="dark"] .quick-fav-btn, [data-theme="dark"] .fav-btn, [data-theme="dark"] .favorite-btn { background: #1e293b !important; border: 1px solid #334155 !important; color: #cbd5e1 !important; }
+[data-theme="dark"] .location-distance-badge, [data-theme="dark"] a.location-distance-badge, [data-theme="dark"] .location-distance-badge.subtle { background: #172033 !important; border: 1px solid #2a3a54 !important; color: #93c5fd !important; }
+[data-theme="dark"] .location-distance-badge a { color: #93c5fd !important; }
+[data-theme="dark"] .availability-badge { background: #172033 !important; border: 1px solid #243041 !important; color: #cbd5e1 !important; }
+[data-theme="dark"] .ratings, [data-theme="dark"] .card-footer, [data-theme="dark"] .brand-card-footer { border-top-color: #1f2937 !important; color: #94a3b8 !important; }
+[data-theme="dark"] .sidebar-footer button, [data-theme="dark"] .sidebar-footer a { color: #94a3b8 !important; }
+[data-theme="dark"] .sidebar-footer button:hover { color: #f8fafc !important; }
