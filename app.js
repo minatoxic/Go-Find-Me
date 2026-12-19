@@ -2330,6 +2330,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 let currentSection = "explore";
+function getCurrentTheme() { return localStorage.getItem("gfm_theme") === "dark" ? "dark" : "light"; }
+function applyTheme(theme) { const t = theme === "dark" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); localStorage.setItem("gfm_theme", t); document.querySelectorAll(".theme-toggle-btn").forEach(btn => { btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark"; }); }
+function toggleTheme() { const next = getCurrentTheme() === "dark" ? "light" : "dark"; applyTheme(next); if (currentSection === "settings") renderSettingsPage(); }
+window.toggleTheme = toggleTheme;
+window.applyTheme = applyTheme;
+applyTheme(getCurrentTheme());
 
 function switchSection(section) {
     currentSection = section || "explore";
@@ -2436,13 +2442,15 @@ function renderSettingsPage() {
           '<button type="button" class="settings-btn primary" onclick="openModal()">Sign In / Create Account</button>';
 
     const brandCount = Array.isArray(brands) && brands.length > 0 ? brands.length : 190;
-
+const isDark = getCurrentTheme() === "dark";
+    
     container.innerHTML =
         '<div class="settings-header">' +
             '<h2>Settings</h2>' +
             '<p>Customize your language, country proximity, account, and preferences.</p>' +
         '</div>' +
         '<div class="settings-grid">' +
+            '<div class="settings-card"><h3 class="settings-card-title">🎨 Appearance</h3><p class="settings-card-desc">Current theme: <strong>' + (isDark ? 'Dark mode' : 'Light mode') + '</strong></p><button type="button" class="settings-btn" onclick="toggleTheme()">' + (isDark ? 'Switch to Light' : 'Switch to Dark') + '</button></div>' +
             '<div class="settings-card">' +
                 '<h3 class="settings-card-title">🌐 Language</h3>' +
                 '<p class="settings-card-desc">Choose the display language for Go Find Me.</p>' +
