@@ -2328,3 +2328,149 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderCatalog();
     });
 });
+
+let currentSection = "explore";
+
+function switchSection(section) {
+    currentSection = section || "explore";
+
+    document.querySelectorAll(".app-nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-section") === currentSection);
+    });
+
+    const detailPage = document.getElementById("brandDetailPage");
+    if (detailPage) {
+        detailPage.classList.remove("active", "open");
+        if (typeof closeBrandDetail === "function") {
+            try { closeBrandDetail(); } catch (_e) {}
+        }
+    }
+
+    const landingPage = document.getElementById("landingPage");
+    if (currentSection === "home") {
+        if (landingPage) {
+            landingPage.classList.remove("hidden", "landing-leaving");
+            landingPage.scrollTop = 0;
+        }
+        document.body.classList.add("show-landing");
+        return;
+    }
+
+    if (landingPage) {
+        landingPage.classList.remove("landing-leaving");
+    }
+    document.body.classList.remove("show-landing");
+
+    const sectionHead = document.querySelector(".section-head");
+    const grid = document.getElementById("grid");
+    const settingsPage = document.getElementById("settingsPage");
+
+    if (currentSection === "settings") {
+        if (sectionHead) sectionHead.style.display = "none";
+        if (grid) grid.style.display = "none";
+        if (settingsPage) settingsPage.classList.remove("hidden");
+        renderSettingsPage();
+    } else {
+        if (settingsPage) settingsPage.classList.add("hidden");
+        if (sectionHead) sectionHead.style.display = "";
+        if (grid) grid.style.display = "";
+        renderCatalog();
+    }
+
+    if (typeof toggleMobileSidebar === "function") {
+        toggleMobileSidebar(false);
+    }
+}
+
+async function setSettingsCountry(code) {
+    if (!code) return;
+    const normalized = String(code).toLowerCase();
+    localStorage.setItem("gfm_detected_country", normalized);
+    if (currentProfile && currentUser) {
+        try {
+            await supabase.from("profiles").update({ country: normalized }).eq("id", currentUser.id);
+            currentProfile.country = normalized;
+        } catch (err) {
+            console.error("Failed to update country:", err);
+        }
+    }
+    renderCatalog();
+    renderSettingsPage();
+}
+
+function renderSettingsPage() {
+    const container = document.getElementById("settingsPageContent");
+    if (!container) return;
+
+    const langSelect = document.getElementById("langSelect");
+    const activeLang = langSelect ? langSelect.value : (localStorage.getItem("gfm_lang") || "en");
+    let langOptionsHtml = "";
+    if (langSelect && langSelect.options.length > 0) {
+        langOptionsHtml = Array.from(langSelect.options).map(opt => {
+            const sel = opt.value === activeLang ? " selected" : "";
+            return '<option value="' + escapeHtml(opt.value) + '"' + sel + '>' + escapeHtml(opt.textContent) + '</option>';
+        }).join("");
+    } else if (Array.isArray(COUNTRY_LANGUAGES)) {
+        const uniqueLangs = Array.from(new Set(COUNTRY_LANGUAGES.map(c => c.lang)));
+        langOptionsHtml = uniqueLangs.map(l => {
+            const sel = l === activeLang ? " selected" : "";
+            return '<option value="' + escapeHtml(l) + '"' + sel + '>' + escapeHtml(l.toUpperCase()) + '</option>';
+        }).join("");
+    }
+
+    const activeCountry = (currentProfile?.country || localStorage.getItem("gfm_detected_country") || "us").toLowerCase();
+    const countryOptionsHtml = (Array.isArray(COUNTRY_LANGUAGES) ? COUNTRY_LANGUAGES : []).map(c => {
+        const sel = c.code.toLowerCase() === activeCountry ? " selected" : "";
+        return '<option value="' + escapeHtml(c.code) + '"' + sel + '>' + escapeHtml(c.name) + ' (' + escapeHtml(c.code.toUpperCase()) + ')</option>';
+    }).join("");
+
+    const gpsEnabled = Boolean(userCoords);
+    const gpsStatusText = gpsEnabled ? "Location enabled" : "Not enabled";
+    const gpsStatusClass = gpsEnabled ? "settings-status enabled" : "settings-status";
+
+    const accountHtml = currentUser
+        ? '<div class="settings-row"><span class="settings-label">' + escapeHtml(currentProfile?.username || "Signed in user") + '</span><span class="settings-status enabled">Active</span></div>' +
+          '<p class="settings-card-desc">' + escapeHtml(currentUser.email || "") + '</p>' +
+          '<button type="button" class="settings-btn danger" onclick="signOutUser().then(() => renderSettingsPage())">Sign Out</button>'
+        : '<p class="settings-card-desc">Sign in to save favorite brands, sync your country preference, and leave verified reviews.</p>' +
+          '<button type="button" class="settings-btn primary" onclick="openModal()">Sign In / Create Account</button>';
+
+    const brandCount = Array.isArray(brands) && brands.length > 0 ? brands.length : 190;
+
+    container.innerHTML =
+        '<div class="settings-header">' +
+            '<h2>Settings</h2>' +
+            '<p>Customize your language, country proximity, account, and preferences.</p>' +
+        '</div>' +
+        '<div class="settings-grid">' +
+            '<div class="settings-card">' +
+                '<h3 class="settings-card-title">🌐 Language</h3>' +
+                '<p class="settings-card-desc">Choose the display language for Go Find Me.</p>' +
+                '<select class="settings-select" aria-label="Language" onchange="changeLanguage(this.value); renderSettingsPage();">' + langOptionsHtml + '</select>' +
+            '</div>' +
+            '<div class="settings-card">' +
+                '<h3 class="settings-card-title">📍 Country &amp; Proximity</h3>' +
+                '<p class="settings-card-desc">Select your active country or refresh GPS location for nearby results.</p>' +
+                '<select class="settings-select" aria-label="Country" onchange="setSettingsCountry(this.value)">' + countryOptionsHtml + '</select>' +
+                '<div class="settings-row">' +
+                    '<span class="settings-label">GPS Status</span>' +
+                    '<span class="' + gpsStatusClass + '">' + gpsStatusText + '</span>' +
+                '</div>' +
+                '<button type="button" class="settings-btn" onclick="requestUserLocation(); setTimeout(renderSettingsPage, 1000);">Use / Refresh my location</button>' +
+            '</div>' +
+            '<div class="settings-card">' +
+                '<h3 class="settings-card-title">👤 Account</h3>' +
+                accountHtml +
+            '</div>' +
+            '<div class="settings-card">' +
+                '<h3 class="settings-card-title">ℹ️ About &amp; Legal</h3>' +
+                '<div class="settings-stats">' + brandCount + ' brands · 8 categories</div>' +
+                '<p class="settings-card-desc">Explore ratings, reviews, and fair-use policies on Go Find Me.</p>' +
+                '<button type="button" class="settings-btn" onclick="openPrivacyPolicy()">Privacy Policy</button>' +
+            '</div>' +
+        '</div>';
+}
+
+window.switchSection = switchSection;
+window.renderSettingsPage = renderSettingsPage;
+window.setSettingsCountry = setSettingsCountry;
