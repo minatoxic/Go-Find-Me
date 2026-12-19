@@ -1992,3 +1992,20 @@ padding: 10px 12px;
   font-weight: 600;
   color: #334155;
 }
+/* === Dark Mode === */
+.theme-toggle-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #ffffff; color: #0f172a; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+.theme-toggle-btn:hover { background: #f1f5f9; }
+[data-theme="dark"] { color-scheme: dark; --bg-page: #0b1120; --bg-surface: #111827; --border-color: #1f2937; --text-main: #f1f5f9; --text-muted: #94a3b8; }
+[data-theme="dark"] body { background: #0b1120 !important; color: #f1f5f9 !important; }
+[data-theme="dark"] #sidebar, [data-theme="dark"] .sidebar, [data-theme="dark"] header, [data-theme="dark"] .topbar, [data-theme="dark"] .top-bar, [data-theme="dark"] .landing-page, [data-theme="dark"] .modal, [data-theme="dark"] .privacy-modal-content { background: #111827 !important; border-color: #1f2937 !important; color: #f1f5f9 !important; }
+[data-theme="dark"] .card, [data-theme="dark"] .brand-card, [data-theme="dark"] .settings-card, [data-theme="dark"] .brand-header-info, [data-theme="dark"] #brandDetailContent > p.description, [data-theme="dark"] #brandDetailContent > .detail-availability, [data-theme="dark"] #brandDetailContent > .brand-relations-section, [data-theme="dark"] .brand-ratings-summary .summary-box, [data-theme="dark"] .add-review-box, [data-theme="dark"] .review-card, [data-theme="dark"] .detail-locations, [data-theme="dark"] .location-prompt-bar { background: #111827 !important; border-color: #243041 !important; color: #f1f5f9 !important; }
+[data-theme="dark"] .card-banner-box, [data-theme="dark"] .logo.has-logo-img, [data-theme="dark"] .brand-relation-chip img { background: #ffffff !important; }
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3, [data-theme="dark"] .brand-name, [data-theme="dark"] .brand-detail-title-area h1, [data-theme="dark"] .brand-detail-title-area h2, [data-theme="dark"] .brand-ratings-summary .summary-box strong, [data-theme="dark"] .brand-ratings-summary .summary-box span { color: #f8fafc !important; }
+[data-theme="dark"] p, [data-theme="dark"] .brand-category, [data-theme="dark"] .description, [data-theme="dark"] .settings-label, [data-theme="dark"] .settings-status, [data-theme="dark"] .brand-meta, [data-theme="dark"] .review-date { color: #cbd5e1 !important; }
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea, [data-theme="dark"] .settings-select, [data-theme="dark"] .add-review-box textarea, [data-theme="dark"] .reviews-filters select { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+[data-theme="dark"] .app-nav-tabs, [data-theme="dark"] .brand-origin-badge, [data-theme="dark"] .availability-badge, [data-theme="dark"] .brand-relation-chip, [data-theme="dark"] .theme-toggle-btn, [data-theme="dark"] .settings-btn { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+[data-theme="dark"] .app-nav-tab { color: #cbd5e1 !important; }
+[data-theme="dark"] .app-nav-tab.active, [data-theme="dark"] .category-btn.active { background: #f8fafc !important; color: #0f172a !important; }
+[data-theme="dark"] .brand-imdb-bar { background: #27200b !important; border-color: #854d0e !important; }
+[data-theme="dark"] .imdb-score, [data-theme="dark"] .imdb-score strong { color: #fef3c7 !important; }
+[data-theme="dark"] .imdb-link { background: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }
