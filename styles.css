@@ -2034,13 +2034,26 @@ padding: 10px 12px;
 [data-theme="dark"] .sidebar-footer button:hover { color: #f8fafc !important; }
 
 /* === Landing Page Dark Mode Fixes & Banner Dimming === */
+/* Seamless matte dark-mode banners (no double-darkened inner box) */
 [data-theme="dark"] .card-banner-box,
-[data-theme="dark"] .card-banner,
 [data-theme="dark"] .brand-banner {
-  filter: brightness(0.8) !important;
+  background: radial-gradient(circle at center, #dce3ec 0%, #c8d2de 100%) !important;
+  border: 1px solid #334155 !important;
+  filter: none !important;
 }
-[data-theme="dark"] .card-banner-box {
-  background: #ffffff !important;
+[data-theme="dark"] .card-banner-box img.card-banner,
+[data-theme="dark"] .card-banner,
+[data-theme="dark"] .brand-banner img {
+  filter: none !important;
+  mix-blend-mode: multiply !important;
+  background: transparent !important;
+}
+[data-theme="dark"] .logo.has-logo-img {
+  background: #e2e8f0 !important;
+  filter: none !important;
+}
+[data-theme="dark"] .logo.has-logo-img img {
+  mix-blend-mode: multiply !important;
 }
 [data-theme="dark"] .landing-signin-btn {
   background: #2563eb !important;
