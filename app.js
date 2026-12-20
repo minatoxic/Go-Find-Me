@@ -1373,7 +1373,7 @@ async function toggleFavorite(brandId, event) {
         return;
     }
 
-    const favs = Array.isArray(currentProfile?.favorites) ? [...currentProfile.favorites] : [];
+    const prevFavs = Array.isArray(currentProfile?.favorites) ? [...currentProfile.favorites] : []; const favs = [...prevFavs];
     const idx = favs.indexOf(brandId);
     if (idx >= 0) {
         favs.splice(idx, 1);
@@ -1381,14 +1381,14 @@ async function toggleFavorite(brandId, event) {
         favs.push(brandId);
     }
 
-    currentProfile = { ...(currentProfile || { id: currentUser.id }), favorites: favs };
+    const isFav = idx < 0; currentProfile = { ...(currentProfile || { id: currentUser.id }), favorites: favs }; syncFavoriteButtons(brandId, isFav); renderCatalog(); if (document.getElementById("profilePage")?.classList.contains("active")) renderProfilePage();
     const { error } = await supabase.from("profiles").update({ favorites: favs }).eq("id", currentUser.id);
     if (error) {
-        console.error("Error updating favorites:", error);
+        console.error("Error updating favorites:", error); currentProfile = { ...(currentProfile || { id: currentUser.id }), favorites: prevFavs }; syncFavoriteButtons(brandId, !isFav); renderCatalog(); if (document.getElementById("profilePage")?.classList.contains("active")) renderProfilePage(); showToast(error.message || "Failed to update favorites. Please try again.");
     }
 
     renderCatalog();
-    if (activeDetailBrandId === brandId) {
+    if (false && activeDetailBrandId === brandId) {
         renderBrandDetail(brandId);
     }
     const profilePage = document.getElementById("profilePage");
@@ -1396,7 +1396,7 @@ async function toggleFavorite(brandId, event) {
         renderProfilePage();
     }
 }
-window.toggleFavorite = toggleFavorite;
+function syncFavoriteButtons(brandId, isFav) { const t = UI_TEXT[currentLang] || UI_TEXT.en; const idStr = String(brandId); document.querySelectorAll('.quick-fav-btn[data-brand-id="' + idStr + '"]').forEach(btn => btn.classList.toggle("active", isFav)); if (activeDetailBrandId !== null && String(activeDetailBrandId) === idStr) { document.querySelectorAll('#brandDetailContent .favorite-btn').forEach(btn => { btn.classList.toggle("active", isFav); btn.textContent = isFav ? t.inFav : t.addFav; }); } } window.syncFavoriteButtons = syncFavoriteButtons; window.toggleFavorite = toggleFavorite;
 
 function openProfilePage() {
     if (!currentUser) return;
@@ -1786,7 +1786,7 @@ ${isOwnReview ? `<button type="button" class="delete-review-btn" onclick="delete
         <div class="brand-detail-top-bar">
             <button class="back-btn" onclick="closeBrandDetail()">${t.backToCatalog}</button>
             <div class="action-buttons-group">
-                <button class="favorite-btn ${isFav ? "active" : ""}" onclick="toggleFavorite(${brand.id}, event)">
+                <button type="button" class="favorite-btn ${isFav ? "active" : ""}" data-brand-id="${brand.id}" onclick="toggleFavorite(${brand.id}, event)">
                     ${isFav ? t.inFav : t.addFav}
                 </button>
                 ${brand.url ? `<a class="official-link-btn" href="${/^https?:\/\//i.test(brand.url) ? brand.url : "https://" + brand.url}" target="_blank" rel="noopener noreferrer">${t.visitSite} ↗</a>` : ""}
@@ -2214,7 +2214,7 @@ function renderCatalog() {
                             </div>
                         </div>
                         <div class="card-header-right">
-                            <button type="button" class="quick-fav-btn ${isFav ? "active" : ""}"
+                            <button type="button" class="quick-fav-btn ${isFav ? "active" : ""}" data-brand-id="${brand.id}"
                                 onclick="toggleFavorite(${brand.id}, event)" aria-label="Favorite">♥</button>
                             <span class="score">${getCardScoreBadge(stats)}</span>
                         </div>
