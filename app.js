@@ -1163,7 +1163,7 @@ function setAuthFeedback({ error = "", info = "", showResend = false }) {
 async function resendVerificationEmail() {
     const t = UI_TEXT[currentLang] || UI_TEXT.en;
     const emailInput = document.getElementById("emailInput");
-    const targetEmail = (emailInput?.value.trim() || pendingUnverifiedEmail || "").trim();
+    const targetEmail = (emailInput?.value.trim() || pendingUnverifiedEmail || "").trim().toLowerCase();
     if (!targetEmail) {
         setAuthFeedback({ error: "Enter your email address first." });
         return;
@@ -1181,14 +1181,14 @@ async function resendVerificationEmail() {
     if (resendBtn) resendBtn.disabled = false;
 
     if (error) {
-        setAuthFeedback({ error: error.message, showResend: true });
+        setAuthFeedback({ error: formatAuthError(error, t), showResend: true });
     } else {
         setAuthFeedback({ info: t.verificationSent, showResend: true });
     }
 }
 window.resendVerificationEmail = resendVerificationEmail;
 
-async function handleAuth() {
+const EMAIL_REGEX = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i; function isValidEmail(email) { return EMAIL_REGEX.test(email); } function formatAuthError(error, t) { if (!error) return "Unexpected authentication error."; const msg = String(error.message || "").trim(); const code = String(error.code || "").trim().toLowerCase(); const status = Number(error.status || 0); const lower = msg.toLowerCase(); if (status === 429 || code === "over_email_send_rate_limit" || lower.includes("rate limit")) { return "Too many confirmation emails were sent. Please wait a bit before trying again."; } if (code === "user_already_exists" || lower.includes("already registered") || lower.includes("already exists")) { return "An account already exists with this email. Please sign in instead."; } if (code === "email_address_invalid" || lower.includes("invalid email") || lower.includes("unable to validate email")) { return "Please enter a valid email address."; } if (lower.includes("error sending confirmation email") || lower.includes("smtp")) { return "Failed to send confirmation email. Please try again later or check Supabase email/SMTP settings."; } if (code === "weak_password" || lower.includes("weak_password") || (lower.includes("password") && (lower.includes("6") || lower.includes("short") || lower.includes("weak")))) { return t?.shortPasswordError || "Password must be at least 6 characters long."; } if (code === "signup_disabled" || lower.includes("signups not allowed")) { return "Signups are currently disabled. Please check your Supabase Auth settings."; } return msg || "Unexpected authentication error."; } async function handleAuth() {
     const t = UI_TEXT[currentLang] || UI_TEXT.en;
     const usernameInput = document.getElementById("usernameInput");
     const emailInput = document.getElementById("emailInput");
@@ -1196,7 +1196,7 @@ async function handleAuth() {
     const submitBtn = document.getElementById("modalSubmit");
 
     const username = usernameInput?.value.trim() || "";
-    const email = emailInput?.value.trim() || "";
+    const email = (emailInput?.value || "").trim().toLowerCase();
     const password = passwordInput?.value || "";
 
     setAuthFeedback({});
@@ -1206,7 +1206,7 @@ async function handleAuth() {
         return;
     }
 
-    if (password.length < 6) {
+    if (!isValidEmail(email)) { setAuthFeedback({ error: "Please enter a valid email address." }); return; } if (password.length < 6) {
         setAuthFeedback({ error: t.shortPasswordError });
         return;
     }
@@ -1215,7 +1215,7 @@ async function handleAuth() {
 
     try {
         if (isSignupMode) {
-            const chosenUsername = username || email.split("@")[0] || "User"; const detectedCode = await detectCountryCodeFromLocation(); localStorage.setItem("gfm_pending_signup_country", detectedCode);
+            const chosenUsername = username || email.split("@")[0] || "User"; const detectedCode = await detectCountryCodeFromLocation(); try { localStorage.setItem("gfm_pending_signup_country", detectedCode); } catch (_) {}
             const { data, error } = await supabase.auth.signUp({
                 email,
                 password,
@@ -1226,11 +1226,11 @@ async function handleAuth() {
             });
 
             if (error) {
-                setAuthFeedback({ error: error.message });
+                setAuthFeedback({ error: formatAuthError(error, t) });
                 return;
             }
       if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
-          setAuthFeedback({ error: "Cette adresse e-mail est déjà utilisée. Veuillez vous connecter." });
+          setAuthFeedback({ error: "An account already exists with this email. Please sign in instead." });
           return;
       }
             
@@ -1254,7 +1254,7 @@ async function handleAuth() {
                 const isUnconfirmed = /confirm|verify|email not confirmed/i.test(error.message);
                 pendingUnverifiedEmail = email;
                 setAuthFeedback({
-                    error: isUnconfirmed ? t.emailNotVerified : error.message,
+                    error: isUnconfirmed ? t.emailNotVerified : formatAuthError(error, t),
                     showResend: isUnconfirmed
                 });
                 return;
