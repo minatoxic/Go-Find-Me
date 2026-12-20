@@ -666,7 +666,7 @@ let userCoords = null;
 let geoError = null;
 
 let nearbyLocations = {};
-let isLocating = false;
+let isLocating = false; let osmError = null; const OSM_SEARCH_RADIUS_KM = 130; const nominatimChecked = new Set(); let nominatimLoading = false; function normalizeOsmText(str) { return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
 const PHYSICAL_BRAND_MATCHERS = {
     "McDonald's": { pattern: /mcdonald/i, type: "restaurant" },
@@ -695,7 +695,7 @@ const PHYSICAL_BRAND_MATCHERS = {
     "Aesop": { pattern: /\baesop\b|aēsop/i, type: "store" },
     "Diptyque": { pattern: /diptyque/i, type: "store" },
     "Hay": { pattern: /^hay\b/i, type: "store" },
-    "Snow Peak": { pattern: /snow\s*peak/i, type: "store" }, "Starbucks": { pattern: /starbucks/i, type: "restaurant" }, "Subway": { pattern: /\bsubway\b/i, type: "restaurant" }, "Domino's": { pattern: /domino'?s/i, type: "restaurant" }, "Pizza Hut": { pattern: /pizza\s*hut/i, type: "restaurant" }, "Popeyes": { pattern: /popeyes/i, type: "restaurant" }, "Chipotle": { pattern: /chipotle/i, type: "restaurant" }, "Five Guys": { pattern: /five\s*guys/i, type: "restaurant" }, "Puma": { pattern: /\bpuma\b/i, type: "store" }, "Decathlon": { pattern: /decathlon/i, type: "store" }, "Zara": { pattern: /\bzara\b(?!\s*home)/i, type: "store" }, "Zara Home": { pattern: /zara\s*home/i, type: "store" }, "Mango": { pattern: /\bmango\b/i, type: "store" }, "Bershka": { pattern: /bershka/i, type: "store" }, "Pull&Bear": { pattern: /pull\s*(&|and)?\s*bear/i, type: "store" }, "Stradivarius": { pattern: /stradivarius/i, type: "store" }, "Massimo Dutti": { pattern: /massimo\s*dutti/i, type: "store" }, "Levi's": { pattern: /levi'?s/i, type: "store" }, "Lacoste": { pattern: /lacoste/i, type: "store" }, "Sephora": { pattern: /sephora/i, type: "store" }, "Carrefour": { pattern: /carrefour/i, type: "store" }, "Apple": { pattern: /\bapple\b/i, type: "store" }, "Samsung": { pattern: /samsung/i, type: "store" }
+    "Snow Peak": { pattern: /snow\s*peak/i, type: "store" }, "Starbucks": { pattern: /starbucks/i, type: "restaurant" }, "Subway": { pattern: /\bsubway\b/i, type: "restaurant" }, "Domino's": { pattern: /domino'?s/i, type: "restaurant" }, "Pizza Hut": { pattern: /pizza\s*hut/i, type: "restaurant" }, "Popeyes": { pattern: /popeyes/i, type: "restaurant" }, "Chipotle": { pattern: /chipotle/i, type: "restaurant" }, "Five Guys": { pattern: /five\s*guys/i, type: "restaurant" }, "Puma": { pattern: /\bpuma\b/i, type: "store" }, "Decathlon": { pattern: /decathlon|d[eé]cathlon/i, type: "store" }, "Zara": { pattern: /\bzara\b(?!\s*home)/i, type: "store" }, "Zara Home": { pattern: /zara\s*home/i, type: "store" }, "Mango": { pattern: /\bmango\b/i, type: "store" }, "Bershka": { pattern: /bershka/i, type: "store" }, "Pull&Bear": { pattern: /pull\s*(&|and)?\s*bear/i, type: "store" }, "Stradivarius": { pattern: /stradivarius/i, type: "store" }, "Massimo Dutti": { pattern: /massimo\s*dutti/i, type: "store" }, "Levi's": { pattern: /levi'?s/i, type: "store" }, "Lacoste": { pattern: /lacoste/i, type: "store" }, "Sephora": { pattern: /sephora/i, type: "store" }, "Carrefour": { pattern: /carrefour/i, type: "store" }, "Apple": { pattern: /\bapple\b/i, type: "store" }, "Samsung": { pattern: /samsung/i, type: "store" }
 };
 
 function haversineKm(lat1, lng1, lat2, lng2) {
@@ -707,8 +707,8 @@ function haversineKm(lat1, lng1, lat2, lng2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-async function fetchNearbyBrandsFromOSM(lat, lng) {
-    const patternStr = "McDonald|Burger King|KFC|Wendy|Taco Bell|Dave's Hot Chicken|Marjane|IKEA|H\\s*&\\s*M|^COS$|Uniqlo|Nike|Adidas|New Balance|Salomon|Patagonia|Arc'teryx|Nespresso|Muji|Aesop|Diptyque|Carhartt|A\\.?P\\.?C\\.?|Acne Studios|Snow Peak|Studio Nicholson|^HAY$|Starbucks|Subway|Domino'?s|Pizza Hut|Popeyes|Chipotle|Five Guys|Puma|Decathlon|Zara|Mango|Bershka|Pull\s*(&|and)?\s*Bear|Stradivarius|Massimo Dutti|Levi'?s|Lacoste|Sephora|Carrefour|Apple|Samsung"; const query = `[out:json][timeout:20];(nwr["name"~"${patternStr}",i](around:130000,${lat},${lng});nwr["brand"~"H\\\\s*&\\\\s*M|McDonald|Burger King|KFC|Marjane|IKEA|Nike|Adidas|Uniqlo|Nespresso|COS|Starbucks|Subway|Domino'?s|Pizza Hut|Popeyes|Chipotle|Five Guys|Puma|Decathlon|Zara|Mango|Bershka|Pull\\s*(&|and)?\\s*Bear|Stradivarius|Massimo Dutti|Levi'?s|Lacoste|Sephora|Carrefour|Apple|Samsung",i](around:130000,${lat},${lng}););out center tags;`;
+async function fetchNearbyBrandsFromOSM(lat, lng) { osmError = null; nominatimChecked.clear();
+    const patternStr = "McDonald|Burger King|KFC|Wendy|Taco Bell|Dave's Hot Chicken|Marjane|IKEA|H\\s*&\\s*M|^COS$|Uniqlo|Nike|Adidas|New Balance|Salomon|Patagonia|Arc'teryx|Nespresso|Muji|Aesop|Diptyque|Carhartt|A\\.?P\\.?C\\.?|Acne Studios|Snow Peak|Studio Nicholson|^HAY$|Starbucks|Subway|Domino'?s|Pizza Hut|Popeyes|Chipotle|Five Guys|Puma|d[eé]cathlon|Zara|Mango|Bershka|Pull\s*(&|and)?\s*Bear|Stradivarius|Massimo Dutti|Levi'?s|Lacoste|Sephora|Carrefour|Apple|Samsung"; const query = `[out:json][timeout:25];(nwr["name"~"${patternStr}",i](around:130000,${lat},${lng});nwr["brand"~"H\\\\s*&\\\\s*M|McDonald|Burger King|KFC|Marjane|IKEA|Nike|Adidas|Uniqlo|Nespresso|COS|Starbucks|Subway|Domino'?s|Pizza Hut|Popeyes|Chipotle|Five Guys|Puma|d[eé]cathlon|Zara|Mango|Bershka|Pull\\s*(&|and)?\\s*Bear|Stradivarius|Massimo Dutti|Levi'?s|Lacoste|Sephora|Carrefour|Apple|Samsung",i](around:130000,${lat},${lng}););out center tags;`;
     try {
         const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]; let data = null; let lastErr = null; for (const endpoint of endpoints) { try { const res = await fetch(endpoint, {
             method: "POST",
@@ -726,7 +726,7 @@ async function fetchNearbyBrandsFromOSM(lat, lng) {
             const candidates = [el.tags?.name, el.tags?.brand].filter(Boolean);
             
             for (const [brandName, matcher] of Object.entries(PHYSICAL_BRAND_MATCHERS)) {
-                if (candidates.some(c => matcher.pattern.test(c.trim()))) {
+                if (candidates.some(c => { const t = c.trim(); return matcher.pattern.test(t) || matcher.pattern.test(normalizeOsmText(t)); })) {
                     const distanceKm = haversineKm(lat, lng, elLat, elLon);
                     if (!updated[brandName] || distanceKm < updated[brandName].distanceKm) {
                         const addrParts = [
@@ -746,7 +746,7 @@ async function fetchNearbyBrandsFromOSM(lat, lng) {
         }
         nearbyLocations = updated;
     } catch (err) {
-        console.error("OSM Overpass fetch error:", err);
+        console.error("OSM Overpass fetch error:", err); const em = String(err?.message || ""); osmError = /429|rate|too many/i.test(em) ? "rate-limit" : /timeout|504|abort/i.test(em) ? "timeout" : "network";
     } finally {
         isLocating = false;
         renderCatalog();
@@ -754,7 +754,7 @@ async function fetchNearbyBrandsFromOSM(lat, lng) {
     }
 }
 
-function requestUserLocation() {
+async function fetchBrandLocationFromNominatim(brandName, lat, lng) { const key = `${brandName}|${lat.toFixed(2)}|${lng.toFixed(2)}`; if (nominatimChecked.has(key) || nominatimLoading) return; nominatimChecked.add(key); nominatimLoading = true; try { const dLat = OSM_SEARCH_RADIUS_KM / 111; const dLng = OSM_SEARCH_RADIUS_KM / (111 * Math.max(0.2, Math.cos(lat * Math.PI / 180))); const west = (lng - dLng).toFixed(4), east = (lng + dLng).toFixed(4), north = (lat + dLat).toFixed(4), south = (lat - dLat).toFixed(4); const q = brandName === "H&M Group" ? "H&M" : brandName; const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&q=${encodeURIComponent(q)}&viewbox=${west},${north},${east},${south}&bounded=1&limit=10`; const res = await fetch(url, { headers: { "Accept-Language": "en,fr" } }); if (!res.ok) throw new Error(`Nominatim error: ${res.status}`); const rows = await res.json(); const matcher = PHYSICAL_BRAND_MATCHERS[brandName]; const matches = (Array.isArray(rows) ? rows : []).map(r => { const rLat = parseFloat(r.lat), rLon = parseFloat(r.lon); if (!Number.isFinite(rLat) || !Number.isFinite(rLon)) return null; const dist = haversineKm(lat, lng, rLat, rLon); const label = [r.name, r.display_name].filter(Boolean).join(" "); if (matcher && !matcher.pattern.test(label) && !matcher.pattern.test(normalizeOsmText(label))) return null; if (dist > OSM_SEARCH_RADIUS_KM) return null; const addr = r.address ? [r.address.road, r.address.city || r.address.town || r.address.village || r.address.suburb].filter(Boolean).join(", ") : (r.display_name || "").split(",").slice(0, 2).join(", ").trim(); return { distanceKm: dist, address: addr, lat: rLat, lng: rLon, source: "nominatim" }; }).filter(Boolean).sort((a, b) => a.distanceKm - b.distanceKm); if (matches.length && (!nearbyLocations[brandName] || matches[0].distanceKm < nearbyLocations[brandName].distanceKm)) { nearbyLocations[brandName] = matches[0]; renderCatalog(); } } catch (e) { console.error("Nominatim fallback error:", e); } finally { nominatimLoading = false; if (activeDetailBrandId != null) renderBrandDetail(activeDetailBrandId); } } function requestUserLocation() {
     if (!navigator.geolocation) {
         geoError = "Geolocation is not supported by your browser.";
         showToast(geoError);
@@ -1801,7 +1801,7 @@ ${isOwnReview ? `<button type="button" class="delete-review-btn" onclick="delete
             </div>
         </div>
 
-        <p class="description">${getBrandDescription(brand)}</p><div class="detail-availability">${renderAvailability(brand, true)}</div>${(() => { if (!PHYSICAL_BRAND_MATCHERS[brand.name]) return ""; const nearest = nearbyLocations[brand.name]; const mapsUrl = getGoogleMapsSearchUrl(brand.name); let nearestHtml = ""; if (nearest) { const dist = nearest.distanceKm < 10 ? nearest.distanceKm.toFixed(1) : Math.round(nearest.distanceKm); nearestHtml = `<span>📍 ${dist} km away${nearest.address ? " · " + escapeHtml(nearest.address) : ""}</span>`; } else if (isLocating) { nearestHtml = `<span>📍 Locating nearby stores...</span>`; } else if (userCoords) { nearestHtml = `<span>No location found within 80 km via OSM</span>`; } const btnLabel = userCoords ? "Refresh location" : "📍 Use my location"; return `<div class="detail-locations"><div class="detail-locations-nearest">${nearestHtml}<button type="button" class="use-location-btn" onclick="requestUserLocation()">${btnLabel}</button><a class="maps-link-btn" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`; })()}${parentBrandHtml}${childBrandsHtml}
+        <p class="description">${getBrandDescription(brand)}</p><div class="detail-availability">${renderAvailability(brand, true)}</div>${(() => { if (!PHYSICAL_BRAND_MATCHERS[brand.name]) return ""; const nearest = nearbyLocations[brand.name]; const mapsUrl = getGoogleMapsSearchUrl(brand.name); let nearestHtml = ""; if (nearest) { const dist = nearest.distanceKm < 10 ? nearest.distanceKm.toFixed(1) : Math.round(nearest.distanceKm); nearestHtml = `<span>📍 ${dist} km away${nearest.address ? " · " + escapeHtml(nearest.address) : ""}</span>`; } else if (isLocating) { nearestHtml = `<span>📍 Locating nearby stores...</span>`; } else if (userCoords) { const nKey = `${brand.name}|${userCoords.lat.toFixed(2)}|${userCoords.lng.toFixed(2)}`; if (!nominatimChecked.has(nKey)) { nearestHtml = `<span>📍 Checking nearby stores via Nominatim...</span>`; setTimeout(() => fetchBrandLocationFromNominatim(brand.name, userCoords.lat, userCoords.lng), 0); } else if (nominatimLoading) { nearestHtml = `<span>📍 Checking nearby stores via Nominatim...</span>`; } else if (osmError) { nearestHtml = `<span class="location-status-error">OSM lookup failed (${osmError}) — try refreshing or open Google Maps</span>`; } else { nearestHtml = `<span class="location-status-empty">No location found within ${OSM_SEARCH_RADIUS_KM} km via OSM</span>`; } } const btnLabel = userCoords ? "Refresh location" : "📍 Use my location"; return `<div class="detail-locations"><div class="detail-locations-nearest">${nearestHtml}<button type="button" class="use-location-btn" onclick="requestUserLocation()">${btnLabel}</button><a class="maps-link-btn" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`; })()}${parentBrandHtml}${childBrandsHtml}
 
         ${renderImdbRating(brand)} ${renderMetacriticRating(brand)} <div class="brand-ratings-summary">
             <div class="summary-box">
