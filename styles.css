@@ -2104,3 +2104,19 @@ padding: 10px 12px;
 [data-theme="dark"] .landing-privacy-btn:hover {
   color: #f8fafc !important;
 }
+
+/* Metacritic Rating Bar */
+.brand-metacritic-bar { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 16px; flex-wrap: wrap; }
+.metacritic-score-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 6px; font-weight: 800; font-size: 15px; line-height: 1; }
+.metacritic-score-badge.meta-green { background: #00ce7a; color: #052e16; }
+.metacritic-score-badge.meta-yellow { background: #ffbd3f; color: #0f172a; }
+.metacritic-score-badge.meta-red { background: #ff6874; color: #ffffff; }
+.metacritic-score-badge.meta-neutral { background: #e2e8f0; color: #475569; }
+.metacritic-label { font-size: 14px; color: #1e293b; font-weight: 600; }
+.metacritic-link { margin-left: auto; font-size: 13px; font-weight: 600; color: #0f172a; text-decoration: none; padding: 5px 12px; border-radius: 999px; background: #ffffff; border: 1px solid #e2e8f0; transition: 0.15s; }
+.metacritic-link:hover { background: #f1f5f9; border-color: #cbd5e1; }
+[data-theme="dark"] .brand-metacritic-bar { background: #1e293b !important; border-color: #334155 !important; }
+[data-theme="dark"] .metacritic-score-badge.meta-neutral { background: #334155 !important; color: #cbd5e1 !important; }
+[data-theme="dark"] .metacritic-label { color: #f8fafc !important; }
+[data-theme="dark"] .metacritic-link { background: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+[data-theme="dark"] .metacritic-link:hover { background: #334155 !important; border-color: #64748b !important; }
